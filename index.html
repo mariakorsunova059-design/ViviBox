@@ -3,7 +3,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#08120c">
-<title>ViviBox 2.3</title>
+<title>ViviBox 2.5</title>
 <meta name="claude:search" content="Пиксельная игра с видом сверху, в духе Террарии. Синий пиксель с топором, киркой и мечом рубит деревья, добывает камень, встречает зверей и врагов, складывает добычу в инвентарь.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#0c110f;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block;touch-action:none;image-rendering:pixelated}</style>
@@ -31,8 +31,8 @@
 </style>
 <button id="zin" aria-label="Приблизить">+</button><button id="zout" aria-label="Отдалить">−</button><button id="pause">II</button><button id="full" aria-label="Полный экран">⛶</button>
 <style>#pause,#full,#zin,#zout{padding:0!important;font-size:10px!important;line-height:1;box-shadow:inset 0 0 0 1px #3d5a45!important}button:disabled{opacity:.4}</style>
-<div class="scr on" id="load"><h1>VIVIBOX <span class="ver">2.3</span></h1><span class="sub">Загрузка… <small>версия 2.3</small></span><div id="bar"><i></i></div></div>
-<div class="scr" id="menu"><h1>VIVIBOX <span class="ver">2.3</span></h1><button id="resume">Продолжить</button><button data-go="chars">Играть</button><button data-go="net">Сетевая игра</button><button data-go="set">Настройки</button></div>
+<div class="scr on" id="load"><h1>VIVIBOX <span class="ver">2.5</span></h1><span class="sub">Загрузка… <small>версия 2.5</small></span><div id="bar"><i></i></div></div>
+<div class="scr" id="menu"><h1>VIVIBOX <span class="ver">2.5</span></h1><button id="resume">Продолжить</button><button data-go="chars">Играть</button><button data-go="net">Сетевая игра</button><button data-go="set">Настройки</button></div>
 <div class="scr" id="net"><h1>ПО СЕТИ</h1><button id="nhost">Создать игру</button><input type="text" id="ncode" inputmode="numeric" maxlength="4" placeholder="Код друга"><button id="njoin">Присоединиться</button><div id="nstat" style="text-align:center;max-width:90vw"></div><button id="ngo">В игру</button><button data-go="menu">Назад</button></div>
 <div class="scr" id="chars"><h1>ПЕРСОНАЖИ</h1><div class="list" id="clist"></div><button data-go="char">Создать персонажа</button><button data-go="menu">Назад</button></div>
 <div class="scr" id="worlds"><h1>МИРЫ</h1><div class="list" id="wlist"></div><button data-go="world">Создать мир</button><button data-go="chars">Назад</button></div>
@@ -87,6 +87,12 @@
 <div class="scr" id="chest">СУНДУК<div id="cin"></div>МОИ ВЕЩИ<div id="cmy"></div><button id="cclose">Закрыть</button></div>
 <style>#dead{background:rgba(3,2,5,.86)}</style>
 <div class="scr" id="dead"><h1>ТЫ ПОГИБ</h1><button id="restart">Рестарт</button></div>
+<style>#tip{display:none!important}
+#pop{position:fixed;z-index:5;display:none;gap:8px;pointer-events:none;background:#0c1a11ee;border:2px solid #4d7458;padding:4px 8px}
+#pop span{position:relative;width:34px;height:34px;display:flex;align-items:center;justify-content:center}#pop img{width:26px;image-rendering:pixelated}
+#pop img.num,#hot img.num{position:absolute;right:0;bottom:0;width:auto;height:11px}#inv:not(.on)~#pop{display:none!important}
+#inv.scr #hot button{position:relative}</style>
+<div id="pop"></div>
 <canvas id="c" aria-label="Игровое поле"></canvas>
 <script>
 const cv=document.getElementById('c'),g=cv.getContext('2d');
@@ -313,7 +319,7 @@ function aim(dx,dy){
   return best?Math.atan2(best.y-P.y,best.x-P.x):(P.face>0?0:Math.PI);
 }
 function attack(dx,dy,c){
-  if(dead)return;
+  if(dead||!TOOLS.includes(base(tool)))return;
   if(cd>0)return;
   ang=aim(dx,dy);cd=COOL;P.face=Math.cos(ang)<0?-1:1;
   sfx('swing');slashes.push({a:ang,r:reach(c),w:half(c),c,t:0,tool,done:false});
@@ -452,17 +458,25 @@ function build(dx,dy){
 const stationNear=s=>[...built].some(([k,b])=>{const[x,y]=k.split(',').map(Number);return b.type===s&&Math.hypot(x*4+2-P.x,y*4+2-P.y)<34});
 const RECIPES=[['plank',2,'wood',1],['bench',1,'plank',8],['block',2,'stone',1,'bench'],['door',1,'plank',4,'bench'],['altar',1,'clot',15],['staff',1,'clot',7,'altar'],['mine',1,'stone',15,null,'wood',5]];
 let picked=-1,held=null,invOpen=false; // рецепт, нажатый один раз
-const icon=t=>`<img src="${S[t].toDataURL()}" alt="${ITEMS[t]||t}">`;
+const urls=new Map(),url=c=>{let u=urls.get(c);if(!u)urls.set(c,u=c.toDataURL());return u};
+const icon=t=>`<img src="${url(S[t])}" alt="${ITEMS[t]||t}">`;
 const can=([out,n,from,need,st,f2,n2])=>inv[from]>=need&&(!f2||inv[f2]>=n2);
 function openInv(){
-  show('inv');picked=-1;held=null;$('tip').textContent='';drawInv();
+  show('inv');picked=-1;held=null;$('pop').style.display='none';drawInv();
+}
+const shown={};
+function setHTML(id,h){if(shown[id]!==h){shown[id]=h;$(id).innerHTML=h}} // перерисовка только при изменениях
+function popup(e,r){
+  const p=$('pop');
+  p.innerHTML=[[r[2],r[3]],...(r[5]?[[r[5],r[6]]]:[])].map(([t,n])=>`<span style="opacity:${inv[t]>=n?1:.4}">${icon(t)}${numImg(n)}</span>`).join('');
+  p.style.display='flex';p.style.left=Math.max(4,Math.min(innerWidth-110,e.clientX-100))+'px';p.style.top=Math.max(4,Math.min(innerHeight-50,e.clientY+14))+'px';
 }
 function drawInv(){
-  $('hot').innerHTML=cfg.bar.map((t,i)=>`<button data-slot="${i}" aria-label="ячейка ${i+1}">${t?icon(t):''}</button>`).join('');
+  setHTML('hot',cfg.bar.map((t,i)=>`<button data-slot="${i}" aria-label="ячейка ${i+1}">${t?icon(t):''}${t&&ITEMS[t]&&!t.includes('_')?numImg(inv[t]||0):''}</button>`).join(''));
   const have=[...TOOLS,...Object.keys(ITEMS).filter(t=>inv[t]>0)];
   let h='';for(let i=0;i<Math.max(32,Math.ceil(have.length/8)*8);i++){const t=have[i];h+=t?`<button data-item="${t}" class="${t===tool?'sel':''}">${icon(t)}${ITEMS[t]&&!t.includes('_')?numImg(inv[t]):''}</button>`:'<button data-empty="1" aria-label="пусто"></button>'}
-  $('items').innerHTML=h;
-  $('craft').innerHTML=RECIPES.map((r,i)=>r[4]&&!stationNear(r[4])?'':`<button data-craft="${i}" class="${i===picked?'sel ':''}${can(r)?'':'no'}">${icon(r[0])}${numImg(r[1])}</button>`).join('');
+  setHTML('items',h);
+  setHTML('craft',RECIPES.map((r,i)=>r[4]&&!stationNear(r[4])?'':`<button data-craft="${i}" class="${i===picked?'sel ':''}${can(r)?'':'no'}">${icon(r[0])}${numImg(r[1])}</button>`).join(''));
 }
 // ===== шахта: отдельное измерение =====
 let inMine=false,surface=null,mineMap=null,view={ox:0,oy:0};
@@ -540,13 +554,13 @@ function enterMine(){
   if(inMine)return;
   wallCache.clear();surface={objs:objs.slice(),built:[...built],x:P.x,y:P.y,drops};
   inMine=true;mineMap=mineMap||{objs:makeMine(),built:[]};
-  objs.splice(0,objs.length,...mineMap.objs);built.clear();for(const[k,v]of mineMap.built)built.set(k,v);
+  objs.splice(0,objs.length,...mineMap.objs);gridVer++;built.clear();for(const[k,v]of mineMap.built)built.set(k,v);
   cam.x=cam.y=0;travel();sfx('rock');
 }
 function leaveMine(){
   if(!inMine)return;
   mineMap={objs:objs.slice(),built:[...built]};inMine=false;
-  objs.splice(0,objs.length,...surface.objs);built.clear();for(const[k,v]of surface.built)built.set(k,v);
+  objs.splice(0,objs.length,...surface.objs);gridVer++;built.clear();for(const[k,v]of surface.built)built.set(k,v);
   cam.x=surface.x;cam.y=surface.y;const back=surface.drops;travel();drops=back;sfx('rock');
 }
 function tapMine(x,y){ // нажатие по входу или по лестнице, если стоишь рядом
@@ -555,17 +569,42 @@ function tapMine(x,y){ // нажатие по входу или по лестн�
   for(const[k,b]of built){if(b.type!=='mine')continue;const[tx,ty]=k.split(',').map(Number);if(hit(tx*4+2,ty*4+4)){enterMine();return true}}
   return false;
 }
-const BIG=['bench','altar','chest','mine'];
+const BIG=['mine'];
 function chestArt(){return art(7,6,d=>{d('#1d1208',0,0,7,6);d('#8d5a34',1,1,5,4);d('#a86f42',1,1,5,1);d('#1d1208',0,3,7,1);d('#9aa4aa',1,1,1,4);d('#9aa4aa',5,1,1,4);d('#f4d35e',3,2,1,2)})}
 let chestSmall=null;
 function pieceImg(type,tx,ty){
   if(type==='mine')return S.mine;
-  if(type==='chest')return chestSmall||(chestSmall=chestArt());
+  
   return TILE[type][hash(tx,ty)%TILE[type].length];
 }
 function pieceRect(type,tx,ty){const im=pieceImg(type,tx,ty);return{im,x:tx*4-Math.floor((im.width-4)/2),y:ty*4+4-im.height,w:im.width,h:im.height}}
 const bigs=()=>[...built].filter(([,b])=>BIG.includes(b.type)).map(([k,b])=>{const[tx,ty]=k.split(',').map(Number);return pieceRect(b.type,tx,ty)});
 let solids=[],dead=false,deadT=0;
+// постройки в тон лесу: неровные края, случайные узоры
+const pick1=a=>a[Math.floor(Math.random()*a.length)];
+const lump=(cols,dark,moss)=>art(6,5,d=>{
+  for(let y=1;y<5;y++)for(let x=1;x<5;x++)d(pick1(cols),x,y);
+  for(let i=1;i<5;i++){if(Math.random()<.45)d(pick1(cols),i,0);if(Math.random()<.3)d(dark,0,i);if(Math.random()<.3)d(dark,5,i)}
+  d(dark,1+Math.floor(Math.random()*3),2+Math.floor(Math.random()*2),2,1);d(dark,1,4,4,1);
+  if(Math.random()<.7)d(pick1(moss),1+Math.floor(Math.random()*3),Math.random()<.5?0:1,2,1);
+  if(Math.random()<.35)d(pick1(moss),pick1([0,5]),2,1,2)});
+TILE.block=Array.from({length:12},()=>lump(['#2e3634','#343d3b','#2a3231','#3c4542'],'#1b2221',['#2c3d2b','#3a5034','#24361f']));
+TILE.plank=Array.from({length:8},()=>art(6,5,d=>{
+  d('#342a1f',1,1,4,4);d('#40342a',1,1,4,1);d('#1f1912',1,2,4,1);d('#1f1912',1,4,4,1);d(pick1(['#4a3c2e','#2a2218']),1+Math.floor(Math.random()*3),3,2,1);
+  if(Math.random()<.5)d('#342a1f',pick1([0,5]),pick1([1,3]));if(Math.random()<.45)d(pick1(['#2c3d2b','#3a5034']),1+Math.floor(Math.random()*3),Math.random()<.5?0:1,2,1)}));
+const tile4=rows=>[px4(rows)];
+Object.assign(C,{k:'#0d100e',w:'#7a6248',t:'#4c3c2c',g:'#6f8a80',y:'#a8904a',z:'#8a1a24',j:'#34403c'});
+TILE.bench=tile4(['gwwk','wwww','tkkt','tkkt']);
+TILE.chest=tile4(['ttwt','kyyk','wtyw','kkkk']);
+TILE.altar=tile4(['kzzk','jzzj','kjjk','jjjj']);
+TILE.door=tile4(['ktkk','twtk','twyk','twtk']);
+const DOOROPEN=px4(['ktkk','tkkk','tkkk','tkkk']);
+// куски добытой руды
+const DROP={};
+for(const[k,o]of Object.entries(ORES)){const c1=o[2],c2=o[3];DROP[k]=art(7,6,d=>{
+  d('#0b0e0f',1,1,5,5);d('#0b0e0f',0,2,7,3);d('#343d3b',1,2,5,2);d('#4a5452',2,1,3,1);d('#222a28',2,4,4,1);
+  d(c1,2,2,2,2);d(c2,2,2);d(c1,4,3);d(c1,4,1);d(c2,4,1);if(k==='spark'){d('#6ffff0',0,0);d('#6ffff0',6,5);d('#00b89c',6,0)}})}
+
 const inRect=(r,x,y)=>x>=r.x&&x<r.x+r.w&&y>=r.y+(r.h>10?6:1)&&y<r.y+r.h;
 function die(){
   dead=true;deadT=0;
@@ -587,21 +626,26 @@ const TIERS=[['stone','Каменный',1.4,'#9aa4aa'],['coal','Угольны�
   ['gold','Золотой',3.8,'#ffd23a'],['diamond','Алмазный',5,'#7fe0ff'],['spark','Искрометный',7,'#2ff5d0']];
 const base=t=>t.split('_')[0];
 const mult=t=>(TIERS.find(r=>r[0]===t.split('_')[1])||[0,0,1])[2];
-function toolArt(kind,col){return art(12,12,d=>{
-  for(let i=0;i<8;i++){d('#3a2416',i+1,11-i);d('#8d5a34',i,11-i)}
-  if(kind==='axe'){d('#1d1b26',5,0,6,7);d(col,6,1,4,5);d(col,5,2);d('#ffffff55',6,1,3,1)}
-  else if(kind==='pick'){d('#1d1b26',2,0,8,3);d('#1d1b26',9,2,3,8);d(col,3,1,7,1);d(col,9,2,2,2);d(col,10,4,1,5);d('#ffffff55',3,1,4,1)}
-  else{d('#1d1b26',5,6,4,3);for(let i=0;i<7;i++){d(col,5+i,6-i,2,1);d('#ffffff55',5+i,5-i)}d('#d8b45a',3,6,2,1);d('#d8b45a',5,8,2,1)}})}
+function toolArt(kind,col,lvl=0){return art(12,12,d=>{
+  const rare=lvl>=5,edge='rgba(0,0,0,0)',hi=rare?'#d8fff655':'#ffffff1c';
+  for(let i=0;i<8;i++){d(edge,i+1,11-i);d(rare?'#241c2c':i%3?'#4a3727':'#32261b',i,11-i)}
+  d('#2c3d2b',2,9);d('#2c3d2b',3,8);
+  if(kind==='axe'){d(edge,5,0,6,7);d(col,6,1,4,5);d(col,5,2);d(edge,9,3,2,1);d(hi,6,1,3,1)}
+  else if(kind==='pick'){d(edge,2,0,8,3);d(edge,9,2,3,8);d(col,3,1,7,1);d(col,9,2,2,2);d(col,10,4,1,5);d(hi,3,1,3,1)}
+  else{d(edge,5,6,4,3);for(let i=0;i<7;i++){d(col,5+i,6-i,2,1);d(hi,5+i,5-i)}d('#5c5238',3,6,2,1);d('#5c5238',5,8,2,1)}
+  if(rare){const g1=lvl>=7?'#6ffff0':lvl>=6?'#bfefff':'#ffe9a0';
+    for(const[a,b]of[[1,10],[4,7],kind==='sword'?[8,3]:[7,2],[11,0],[0,6],[6,11]])d(g1,a,b);d('#ffffff',kind==='sword'?9:7,kind==='sword'?2:2);d(g1+'55',2,2,2,2)}})}
 const RU={sword:'меч',axe:'топор',pick:'кирка'};
-for(const k of TOOLS)S[k]=toolArt(k,'#b98552'); // начальные инструменты деревянные
-for(const[m,name,,col]of TIERS)for(const k of TOOLS){const id=k+'_'+m;S[id]=toolArt(k,col);
+for(const k of TOOLS)S[k]=toolArt(k,'#6e5236'); // начальные инструменты деревянные
+for(const[m,name,,col]of TIERS)for(const k of TOOLS){const id=k+'_'+m;S[id]=toolArt(k,({stone:'#59625f',coal:'#23262b',iron:'#8a6a55',silver:'#8f9b9e',gold:'#9a8438',diamond:'#4f8f9e',spark:'#1d9a86'})[m],TIERS.findIndex(r=>r[0]===m)+1);
   ITEMS[id]=name+(k==='pick'?'ая ':' ').replace(/^ая /,' ')+RU[k];inv[id]=0;RECIPES.push([id,1,m,8,'bench','wood',4])}
 ITEMS.chest='Сундук';inv.chest=0;PLACE.push('chest');RECIPES.push(['chest',1,'plank',8]);
 S.chest=art(12,12,d=>{d('#1d1208',0,2,12,10);d('#8d5a34',1,3,10,8);d('#a86f42',1,3,10,3);d('#1d1208',0,6,12,1);d('#5a3a22',1,9,10,1);
   for(const x of[2,9]){d('#4a5358',x,3,1,8);d('#9aa4aa',x,3)}d('#f4d35e',5,5,2,3);d('#1d1208',5,7)});
-function numImg(n){const t=String(n),c=art(t.length*4,6,d=>{[...t].forEach((ch,i)=>{const f=FONT[ch];
+const nums2=new Map();
+function numImg(n){let h=nums2.get(n);if(h)return h;const t=String(n),c=art(t.length*4,6,d=>{[...t].forEach((ch,i)=>{const f=FONT[ch];
   for(const[col,o]of[['#000',1],['#fff',0]])for(let r=0;r<5;r++)for(let b=0;b<3;b++)if(f[r]&(4>>b))d(col,i*4+b+o,r+o)})});
-  return `<img class="num" alt="${n}" src="${c.toDataURL()}">`}
+  h=`<img class="num" alt="${n}" src="${c.toDataURL()}">`;nums2.set(n,h);return h}
 // сундук: большой запас, переносим стопками
 let chestRef=null;
 function openChest(b){chestRef=b;b.store=b.store||{};show('chest');drawChest()}
@@ -618,8 +662,17 @@ function tapChest(x,y){
     if(Math.hypot(wx-a,wy-c)<8&&Math.hypot(P.x-a,P.y-c)<30){openChest(b);return true}}
   return false;
 }
+let gridVer=0,gridKey='',grid=new Map();
+function nearBy(x,y){
+  const key=objs.length+':'+gridVer;
+  if(key!==gridKey){gridKey=key;grid=new Map();
+    for(const o of objs){if(!BLOCKING(o))continue;
+      for(let i=Math.floor((o.x-24)/48);i<=Math.floor((o.x+24)/48);i++)for(let j=Math.floor((o.y-34)/48);j<=Math.floor((o.y+12)/48);j++){
+        const k=i*4096+j;let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(o)}}}
+  return grid.get(Math.floor(x/48)*4096+Math.floor(y/48))||[];
+}
 const BLOCKING=o=>o.type==='tree'||o.type==='rock'||o.type==='dummy'||!!ORES[o.type];
-const solid=(x,y)=>water(x,y)||objs.some(o=>BLOCKING(o)&&inBody(o,x,y));
+const solid=(x,y)=>water(x,y)||nearBy(x,y).some(o=>o.hp>0&&inBody(o,x,y));
 function walk(o,dx,dy){
   const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/1.5));
   for(let i=0;i<n;i++){
@@ -627,6 +680,7 @@ function walk(o,dx,dy){
     if(!solid(o.x,o.y+dy/n)&&!wall(o,o.x,o.y+dy/n))o.y+=dy/n;
   }
 }
+let roomT=0;
 function update(dt){
   solids=bigs();
   if(dead){deadT+=dt;zapStep(dt);if(deadT>1.4)show('dead');return}
@@ -672,7 +726,7 @@ function update(dt){
   smoky=false;
   for(const f of fumes){f.x+=f.vx*dt;f.y+=f.vy*dt;f.life-=dt}fumes=fumes.filter(f=>f.life>0);
   for(const k in inv)if(inv[k]>99)inv[k]=99;
-  calm+=dt;hidden=indoors();
+  calm+=dt;if((roomT-=dt)<=0){roomT=.25;hidden=indoors()}
   // монстры булькают и рычат, когда рядом
   growlT-=dt;
   if(growlT<=0&&!hidden&&objs.some(o=>o.type==='foe'&&Math.hypot(o.x-P.x,o.y-P.y)<70)){sfx('growl');growlT=1.6+Math.random()*2}
@@ -703,6 +757,8 @@ function stick(j){
   for(let i=-9;i<=9;i++){const w=Math.round(Math.sqrt(81-i*i));rect(x-w,y+i,w*2+1,1,'rgba(48,52,62,.92)')}
 }
 let zoom=1;
+const FOG=(()=>{const c=document.createElement('canvas');c.width=110;c.height=40;const x=c.getContext('2d');x.translate(55,20);x.scale(1,.35);
+  const f=x.createRadialGradient(0,0,0,0,0,55);f.addColorStop(0,'rgba(130,165,175,.13)');f.addColorStop(1,'rgba(130,165,175,0)');x.fillStyle=f;x.fillRect(-55,-55,110,110);return c})();
 function draw(dt){
   place();const ease=1-Math.exp(-6*dt);cam.x+=(P.x-cam.x)*ease;cam.y+=(P.y-cam.y)*ease;
   // zoomStep от -2 до 4 превращается в масштаб 0.8…1.6
@@ -744,7 +800,9 @@ function draw(dt){
   for(const[k,b]of built){
     const[tx,ty]=k.split(',').map(Number),x=tx*4+ox,y=ty*4+oy;
     if(x<-20||y<-20||x>W+20||y>H+20)continue;
-    const r=pieceRect(b.type,tx,ty);g.drawImage(r.im,r.x+ox,r.y+oy);
+    const r=pieceRect(b.type,tx,ty);
+    const openDoor=b.type==='door'&&Math.hypot(P.x-(tx*4+2),P.y-(ty*4+2))<7;
+    g.drawImage(openDoor?DOOROPEN:r.im,r.x+ox,r.y+oy);
   }
   const list=[...near,{type:'hero',x:P.x,y:P.y}].sort((a,b)=>a.y-b.y);
   for(const o of list){
@@ -818,8 +876,7 @@ function draw(dt){
   // клочья тумана
   for(let i=0;i<7;i++){
     const m=(v,n)=>((v%n)+n)%n,fx=m(i*97+T*(4+i%3)+ox,W+120)-60,fy=m(i*61+oy,H+60)-30;
-    g.save();g.translate(fx,fy);g.scale(1,.35);
-    const f=g.createRadialGradient(0,0,0,0,0,55);f.addColorStop(0,'rgba(130,165,175,.13)');f.addColorStop(1,'rgba(130,165,175,0)');rect(-55,-55,110,110,f);g.restore();
+    g.drawImage(FOG,Math.round(fx)-55,Math.round(fy)-20);
   }
   const flick=Math.sin(T*7)*.6+Math.sin(T*13)*.4;
   const dark=g.createRadialGradient(px,py,14,px,py,Math.max(W,H)*.6+flick);
@@ -839,7 +896,7 @@ function draw(dt){
   }
   const behindRock=objs.some(o=>{if(o.type!=='rock'||o.y<=P.y)return false;const sz=o.sz??1;
     return o.y-P.y<[7,19,32][sz]&&Math.abs(o.x-P.x)<[5,13,21][sz]});
-  if(!behindRock){if(!dead){const h=g.createRadialGradient(px+.5,py+.5,0,px+.5,py+.5,6);h.addColorStop(0,cfg.color+'40');h.addColorStop(1,cfg.color+'00');rect(px-6,py-6,13,13,h);rect(px,py,1,1,cfg.color);rect(px,py,1,1,'rgba(255,255,255,.55)')}
+  if(!behindRock){if(!dead){const h=g.createRadialGradient(px+.5,py+.5,0,px+.5,py+.5,6);h.addColorStop(0,cfg.color+'40');h.addColorStop(1,cfg.color+'00');rect(px-6,py-6,13,13,h);rect(px-1,py-1,2,2,cfg.color);rect(px-1,py-1,1,1,'rgba(255,255,255,.55)')}
   if(mate&&!mate.dead&&mate.m===inMine){const x=Math.round(mate.x)+ox,y=Math.round(mate.y)+oy;rect(x,y,1,1,mate.c);rect(x,y,1,1,'rgba(255,255,255,.4)');rect(x,y-4,1,2,mate.c)}}
   if(act.id!==null&&PLACE.includes(tool)){
     const q=spot(act.dx,act.dy),r=pieceRect(tool,q.tx,q.ty),good=q.ok&&inv[tool]>0;
@@ -873,7 +930,7 @@ function draw(dt){
   }
   for(const d of drops){const x=Math.round(d.x)+ox,y=Math.round(d.y+Math.sin(T*4+d.x))+oy;
     if(d.k==='smoke'){rect(x-2,y-1,5,3,'#2a1a44');rect(x-1,y-3,3,4,'#4a3470');rect(x,y-4,1,1,'#8a6ac0');continue}
-    if(d.k){const c=ORES[d.k];rect(x-2,y,5,2,'#000');rect(x-1,y-2,3,3,c[2]);rect(x-1,y-2,1,1,c[3]);continue}
+    if(d.k){const c=ORES[d.k];g.drawImage(DROP[d.k],x-3,y-4);if(Math.sin(T*3+d.x*2)>.93)rect(x-1,y-3,1,1,c[3]);continue}
     rect(x-2,y-1,5,3,'#7a0912');rect(x-1,y-2,3,5,'#9c0f18');rect(x-1,y-1,1,1,'#ff8088')}
   for(const b of blood){const x=Math.round(b.x)+ox,y=Math.round(b.y)+oy;
     for(let k=1;k<5;k++)rect(Math.round(b.x-b.vx*.014*k)+ox,Math.round(b.y-b.vy*.014*k)+oy,b.size,b.size,`rgba(130,4,16,${1-k*.2})`);
@@ -935,7 +992,7 @@ function draw(dt){
   if(calm>8&&P.hp<100){const gl=Math.floor(sec*45)%60;rect(5,7,bw,6,`rgba(90,255,140,${.12+.1*Math.sin(sec*6)})`);if(gl<bw)rect(5+gl,7,2,6,'rgba(150,255,180,.7)')}
   const now=performance.now();hits=hits.filter(h=>now-h.t<3000);
   g.globalAlpha=.55;
-  [...cfg.bar,'bag'].forEach((t,i)=>{const r=slot(i);box(r,!!t&&t===tool);if(t){g.globalAlpha=ITEMS[t]&&!(inv[t]>0)?.2:.55;g.drawImage(S[t],r.x+3,r.y+3,7,7);g.globalAlpha=.55}});
+  [...cfg.bar,'bag'].forEach((t,i)=>{const r=slot(i);box(r,!!t&&t===tool);if(t){g.globalAlpha=ITEMS[t]&&!(inv[t]>0)?.2:.55;g.drawImage(S[t],r.x+3,r.y+3,7,7);if(ITEMS[t]&&!t.includes('_')){const q=String(inv[t]||0);text(q,r.x+13-q.length*4,r.y+7,'#fff')}g.globalAlpha=.55}});
   stick(move);stick(act);g.globalAlpha=1;
   if(open){
     const c=cell(0);rect(0,0,W,H,'rgba(0,0,0,.45)');rect(c.x-6,c.y-6,97,53,PAL.k);rect(c.x-5,c.y-5,95,51,'#2b2d42');
@@ -960,17 +1017,17 @@ function newWorld(){ // один и тот же seed даёт тот же мир
     objs.push({type,x,y,sz,hp,max:hp,cd:1+Math.random()*2,vx:0,vy:0,flash:0});
   };
   for(let gx=-HALF+10;gx<HALF;gx+=22)for(let gy=-HALF+10;gy<HALF;gy+=22){
-    const x=Math.round(gx+Math.random()*14-7),y=Math.round(gy+Math.random()*14-7),d=Math.hypot(x,y);
+    const x=Math.round(gx+Math.random()*20-10),y=Math.round(gy+Math.random()*20-10),d=Math.hypot(x,y);
     if(d<45||water(x,y))continue;
-    const forest=noise2(x/130,y/130,3),rocky=noise2(x/110,y/110,4),r=Math.random();
-    if(rocky>.6){if(r<.7)add('rock',x,y)}
-    else if(forest>.55){if(r<.55)add('tree',x,y)}
-    else if(r<.05)add(r<.035?'tree':'rock',x,y);
+    const forest=noise2(x/95,y/95,3)*.65+noise2(x/34,y/34,5)*.35,ridge=noise2(x/55,y/55,4)*.6+noise2(x/21,y/21,6)*.4,r=Math.random();
+    const trees=forest>.62?.62:forest>.48?.34:forest>.38?.12:.02,rocks=ridge>.66?.42:ridge>.57?.14:.035;
+    if(r<rocks)add('rock',x,y);else if(r<rocks+trees*(ridge>.66?.5:1))add('tree',x,y);
     if(d>150&&Math.random()<.008)add('foe',x+9,y+9);
   }
   Math.random=real;
   P.x=P.y=cam.x=cam.y=0;P.hp=100;for(const k in inv)inv[k]=0;
-  dead=false;cfg.bar=cfg.bar.map(t=>t==='m009'?null:t);
+  dead=false;gridVer++;built.set('4,-3',{type:'chest',hp:30,store:Object.fromEntries(Object.keys(ITEMS).map(k=>[k,k.includes('_')||k==='m009'?1:99]))});solids=bigs();
+  cfg.bar=cfg.bar.map(t=>t==='m009'?null:t);
   bolts=[];zap=null;ghosts=[];arcs=[];shake=0; // меч009 пока выдаётся сразу
 }
 function audio(){
@@ -982,7 +1039,8 @@ function audio(){
   }catch(e){AC=null}
 }
 function wind(){if(windGain)windGain.gain.setTargetAtTime(cfg.amb/100*.12,AC.currentTime,.5)}
-function noise(sec){const b=AC.createBuffer(1,AC.sampleRate*sec,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+const noises=new Map();
+function noise(sec){const hit=noises.get(sec);if(hit)return hit;const b=AC.createBuffer(1,AC.sampleRate*sec,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noises.set(sec,b);return b}
 let out;const lastAt={};
 function env(v,vol,len,at){v.gain.setValueAtTime(.0001,at);v.gain.linearRampToValueAtTime(vol*cfg.vol/100,at+.012);v.gain.exponentialRampToValueAtTime(.0001,at+len)}
 function tone(f0,f1,len,vol,type='sine',delay=0){
@@ -1046,28 +1104,36 @@ const NEED_TXT={coal:'уголь',iron:'железо',silver:'серебро',go
 $('inv').addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b)return;
-  if(b.id==='close'){show('');return} // нажатие мимо закрывает
-  if(b.dataset.item){ // первое нажатие выбирает, второе закрывает инвентарь
+  if(b.dataset.craft===undefined)$('pop').style.display='none';
+  if(b.id==='close'){show('');return}
+  if(b.dataset.item){ // первое нажатие берёт, второе закрывает инвентарь
     if(held===b.dataset.item){show('');return}
-    held=tool=b.dataset.item;$('tip').textContent='Нажми на верхнюю ячейку, чтобы положить · ещё раз на предмет: взять';drawInv();return}
+    held=tool=b.dataset.item;drawInv();return}
   if(b.dataset.slot!==undefined){
     const n=+b.dataset.slot;
-    if(held){cfg.bar=cfg.bar.map((t,i)=>i===n?held:t===held?cfg.bar[n]:t);held=null;save();$('tip').textContent=''}
-    else if(cfg.bar[n]){tool=cfg.bar[n];$('tip').textContent=''}
+    if(held){cfg.bar=cfg.bar.map((t,i)=>i===n?held:t===held?cfg.bar[n]:t);held=null;save()}
+    else if(cfg.bar[n])tool=cfg.bar[n];
     drawInv();return}
   if(b.dataset.craft===undefined)return;
   const i=+b.dataset.craft,r=RECIPES[i],[out,n,from,need]=r;
-  if(picked===i&&can(r)){inv[from]-=need;if(r[5])inv[r[5]]-=r[6];inv[out]=Math.min(99,inv[out]+n);sfx('craft');$('tip').textContent='Готово: '+ITEMS[out]+' ×'+n}
-  else{picked=i;$('tip').textContent=ITEMS[out]+': нужно '+NEED_TXT[from]+' '+need+' (есть '+inv[from]+')'+(r[5]?' и '+NEED_TXT[r[5]]+' '+r[6]+' (есть '+inv[r[5]]+')':'')+(can(r)?' · нажми ещё раз':'')}
-  drawInv();
+  if(picked===i&&can(r)){inv[from]-=need;if(r[5])inv[r[5]]-=r[6];inv[out]=Math.min(99,inv[out]+n);sfx('craft')}
+  else picked=i;
+  popup(e,r);drawInv();
 });
+addEventListener('pointerup',()=>{ // в приложении всегда во весь экран
+  const d=document,el=d.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(req&&window.matchMedia&&matchMedia('(display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui)').matches&&!d.fullscreenElement&&!d.webkitFullscreenElement){
+    try{const p=req.call(el,{navigationUI:'hide'});if(p)p.catch(()=>{})}catch(e){}}
+},true);
 $('cclose').onclick=()=>show('');
+let tapKey='',tapAt=0;
 $('chest').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b||!chestRef)return;const{take,put}=b.dataset,st=chestRef.store;
-  if(take){const n=Math.min(st[take],99-(inv[take]||0));st[take]-=n;inv[take]=(inv[take]||0)+n;drawChest()}
-  if(put){const n=Math.min(inv[put],999-(st[put]||0));inv[put]-=n;st[put]=(st[put]||0)+n;drawChest()}
+  const b=e.target.closest('button');if(!b||!chestRef)return;const{take,put}=b.dataset,st=chestRef.store,t=take||put;if(!t)return;
+  const k=(take?'t':'p')+t,now=performance.now(),all=k===tapKey&&now-tapAt<350;tapKey=k;tapAt=now;
+  const n=Math.max(0,Math.min(all?999:1,take?st[t]||0:inv[t]||0,take?99-(inv[t]||0):999-(st[t]||0)));
+  if(take){st[t]-=n;inv[t]=(inv[t]||0)+n}else{inv[t]-=n;st[t]=(st[t]||0)+n}
+  drawChest();
 });
-$('restart').onclick=restart;
 cfg.chars=cfg.chars||[];cfg.worlds=cfg.worlds||[];
 let started=false,loaded=null;
 function lists(){
@@ -1157,7 +1223,7 @@ function onData(m){
     cfg.seed=m.seed;newWorld();loaded=null;started=true;
     const alive=new Map(m.s);
     for(let i=objs.length-1;i>=0;i--){const o=objs[i];if(isStatic(o)){if(!alive.has(key(o)))objs.splice(i,1);else o.hp=alive.get(key(o))}else if(isFoe(o))objs.splice(i,1)}
-    for(const[k,type]of m.b)built.set(k,{type,hp:30});
+    for(const[k,type]of m.b)if(built.get(k)?.type!==type)built.set(k,{type,hp:30});
     solids=bigs();prev=snap();show('');return;
   }
   queue.push(m);
