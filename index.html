@@ -3,7 +3,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#08120c">
-<title>ViviBox 3.1</title>
+<title>ViviBox 3.2</title>
 <meta name="claude:search" content="Пиксельная игра с видом сверху, в духе Террарии. Синий пиксель с топором, киркой и мечом рубит деревья, добывает камень, встречает зверей и врагов, складывает добычу в инвентарь.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#0c110f;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block;touch-action:none;image-rendering:pixelated}</style>
@@ -31,8 +31,8 @@
 </style>
 <button id="zin" aria-label="Приблизить">+</button><button id="zout" aria-label="Отдалить">−</button><button id="pause">II</button><button id="full" aria-label="Полный экран">⛶</button>
 <style>#pause,#full,#zin,#zout{padding:0!important;font-size:10px!important;line-height:1;box-shadow:inset 0 0 0 1px #3d5a45!important}button:disabled{opacity:.4}</style>
-<div class="scr on" id="load"><h1>VIVIBOX <span class="ver">3.1</span></h1><span class="sub">Загрузка… <small>версия 3.1</small></span><div id="bar"><i></i></div></div>
-<div class="scr" id="menu"><h1>VIVIBOX <span class="ver">3.1</span></h1><button id="resume">Продолжить</button><button data-go="chars">Играть</button><button id="netbtn">Игра по коду комнаты</button><button data-go="set">Настройки</button></div>
+<div class="scr on" id="load"><h1>VIVIBOX <span class="ver">3.2</span></h1><span class="sub">Загрузка… <small>версия 3.2</small></span><div id="bar"><i></i></div></div>
+<div class="scr" id="menu"><h1>VIVIBOX <span class="ver">3.2</span></h1><button id="resume">Продолжить</button><button data-go="chars">Играть</button><button id="netbtn">Игра по коду комнаты</button><button data-go="set">Настройки</button></div>
 <div class="scr" id="net"><h1>КОМНАТА</h1><button id="nhost">Создать комнату</button><div id="ncodeview" style="font-size:34px;letter-spacing:8px"></div><input type="text" id="ncode" inputmode="numeric" maxlength="4" placeholder="Код комнаты"><button id="njoin">Присоединиться</button><div id="nstat" style="text-align:center;max-width:90vw"></div><button id="ngo">В игру</button><button data-go="menu">Назад</button></div>
 <div class="scr" id="chars"><h1>ПЕРСОНАЖИ</h1><div class="list" id="clist"></div><button data-go="char">Создать персонажа</button><button data-go="menu">Назад</button></div>
 <div class="scr" id="worlds"><h1>МИРЫ</h1><div class="list" id="wlist"></div><button data-go="world">Создать мир</button><button data-go="chars">Назад</button></div>
@@ -84,7 +84,7 @@
 #items{max-height:44vh;overflow-y:auto;pointer-events:auto}
 #craft{grid-template-columns:repeat(4,var(--c))!important;max-height:70vh;overflow-y:auto;pointer-events:auto;align-content:start}
 </style>
-<div class="scr" id="lockscr"><h1>ЗАМОК</h1><div id="lmsg"></div><input type="text" id="code" inputmode="numeric" maxlength="4"><button id="lok">Открыть</button><button id="lback">Назад</button></div>
+<div class="scr" id="lockscr"><h1>ЗАМОК</h1><div id="lmsg"></div><input type="text" id="code" readonly maxlength="4" placeholder="----"><div id="pad"><button data-d="1">1</button><button data-d="2">2</button><button data-d="3">3</button><button data-d="4">4</button><button data-d="5">5</button><button data-d="6">6</button><button data-d="7">7</button><button data-d="8">8</button><button data-d="9">9</button><button data-d="0">0</button><button data-d="x">Стереть</button></div><button id="lok">Открыть</button><button id="lback">Назад</button></div>
 <div class="scr" id="chest">СУНДУК<div id="cin"></div>МОИ ВЕЩИ<div id="cmy"></div><button id="cclose">Закрыть</button></div>
 <style>#dead{background:rgba(3,2,5,.86)}</style>
 <div class="scr" id="dead"><h1>ТЫ ПОГИБ</h1><button id="restart">Рестарт</button></div>
@@ -94,6 +94,7 @@
 #pop img.num,#hot img.num{position:absolute;right:0;bottom:0;width:auto;height:11px}#inv:not(.on)~#pop{display:none!important}
 #inv.scr #hot button{position:relative}</style>
 <div id="pop"></div>
+<style>#pad{display:grid;grid-template-columns:repeat(3,58px);gap:5px}#pad button{min-width:0;height:40px;padding:0}#pad button[data-d="x"]{grid-column:span 2}#code{letter-spacing:10px;font-size:22px}#lockscr{justify-content:safe center;gap:5px}#lockscr h1{margin:0}</style>
 <canvas id="c" aria-label="Игровое поле"></canvas>
 <script>
 const cv=document.getElementById('c'),g=cv.getContext('2d');
@@ -432,7 +433,7 @@ function blink(c){
 function zapStep(dt){
   zapCd-=dt;flare-=dt;shake=Math.max(0,shake-dt*14);
   if(shake){cam.x+=(Math.random()-.5)*shake;cam.y+=(Math.random()-.5)*shake}
-  for(const b of bolts){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vx*=1-3*dt;b.vy=b.vy*(1-3*dt)+50*dt;b.life-=dt}
+  for(const b of bolts){b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.fall)b.vy+=65*dt;else{b.vx*=1-3*dt;b.vy=b.vy*(1-3*dt)+50*dt}b.life-=dt}
   bolts=bolts.filter(b=>b.life>0);
   for(const h of ghosts)h.life-=dt;ghosts=ghosts.filter(h=>h.life>0);
   for(const h of arcs)h.life-=dt;arcs=arcs.filter(h=>h.life>0);
@@ -705,7 +706,7 @@ function toolSpark(f){
   if(kind==='sword'){ // три кристалла: средний и два по бокам
     for(const side of[0,-1,1]){const ux=Math.cos(f.a),uy=Math.sin(f.a);
       missiles.push({k:'gem',x:P.x-uy*side*7,y:P.y+ux*side*7,vx:ux*(side?130:160),vy:uy*(side?130:160),life:1.7,age:0,wave:side,size:side?2:4,dmg:Math.round((side?12:20)*(1+f.c)),done:new Set()})}
-    sfx('zap');
+    spk(P.x+Math.cos(f.a)*6,P.y+Math.sin(f.a)*6,35,110);flare=.2;shake=2;sfx('zap');
   }
   if(kind==='pick'||kind==='axe'){
     const fits=o=>kind==='axe'?o.type==='tree':o.type==='rock'||!!ORES[o.type];
@@ -718,8 +719,9 @@ function toolSpark(f){
     for(const{o,c}of near){
       if(o!==first.o&&(!full||Math.hypot(c.x-first.c.x,c.y-first.c.y)>48))continue;
       if(full){o.hp-=90;o.flash=.2;nums.push({x:o.x,y:o.y-14,v:90,life:.7})}
-      if(kind==='axe'){o.crack=full?1.8:1;const top=[20,62,112][o.sz??1];
-        for(let i=0;i<(full?60:30);i++)bolts.push({x:o.x+(Math.random()-.5)*top*.7,y:o.y-top*(.45+Math.random()*.5),vx:Math.random()*24-12,vy:Math.random()*20,life:.7+Math.random()*.9,c:i%3?'60,170,255':TQ})}
+      o.crack=full?1.8:1;o.zig=null;
+      if(kind==='axe'){const top=[20,62,112][o.sz??1];
+        for(let i=0;i<(full?60:30);i++)bolts.push({x:o.x+(Math.random()-.5)*top*.7,y:o.y-top*(.45+Math.random()*.5),vx:Math.random()*24-12,vy:Math.random()*14,fall:true,life:.9+Math.random()*1.1,c:i%3?'60,170,255':TQ})}
       spk(c.x,c.y,full?35:14,80,'60,170,255');
     }
     spk(first.c.x,first.c.y,full?90:30,full?130:80,'60,170,255');spk(first.c.x,first.c.y,full?30:10,70);
@@ -736,9 +738,9 @@ function missileStep(dt){
   bowCd-=dt;
   for(const m of missiles){
     m.life-=dt;m.age=(m.age||0)+dt;
-    if(m.k==='gem'){const a=1+dt*1.8;m.vx*=a;m.vy*=a;
-      const l=Math.hypot(m.vx,m.vy),sw=Math.sin(m.age*20)*5*m.wave;
-      for(let n=0;n<(m.wave?2:3);n++)if(Math.random()<dt*45)bolts.push({x:m.x-m.vy/l*sw-m.vx*dt*Math.random(),y:m.y+m.vx/l*sw-m.vy*dt*Math.random(),
+    if(m.k==='gem'){const a=1+dt*3.5;m.vx*=a;m.vy*=a;
+      const l=Math.hypot(m.vx,m.vy),sw=0;
+      for(let n=0;n<(m.wave?3:5);n++)if(Math.random()<dt*55)bolts.push({x:m.x-m.vy/l*sw-m.vx*dt*Math.random(),y:m.y+m.vx/l*sw-m.vy*dt*Math.random(),
         vx:-m.vx*.08+Math.random()*30-15,vy:-m.vy*.08+Math.random()*30-15,life:.35+Math.random()*.5,c:TQ})}
     for(let i=0;i<4&&m.life>0;i++){
       m.x+=m.vx*dt/4;m.y+=m.vy*dt/4;
@@ -1039,15 +1041,46 @@ function draw(dt){
     const c=power();rect(px-6,py+5,13,3,'rgba(0,0,0,.75)');rect(px-5,py+6,Math.round(11*c),1,c>=.98?'#6ffff0':'#d8e68a')}
   if(!dead&&tool==='crossbow'&&act.id!==null){const a=Math.atan2(cur.y,cur.x);g.save();g.translate(px+Math.cos(a)*6,py+Math.sin(a)*6);g.rotate(a+Math.PI/4);g.drawImage(S.crossbow,-4,-4,8,8);g.restore()}
   for(const o of near){if(!(o.crack>0))continue;o.crack-=dt;
-    const top=[20,62,112][o.sz??1];
-    for(let k=0;k<5;k++){let x=o.x+ox+(k-2)*2,y=o.y+oy-k*top*.09;
-      for(let i=0;i<top*.4;i++){x+=Math.round(Math.sin(i*1.7+k*4+o.x)*1.2+(k-2)*.25);y-=1;const a=Math.min(1,o.crack)*(.6+Math.random()*.4);
-        rect(Math.round(x),Math.round(y),1,1,i%5?`rgba(60,170,255,${a})`:`rgba(190,240,255,${a})`)}
-      if(Math.random()<dt*30)spk(x-ox,y-oy,2,35,'60,170,255')}}
-  for(const m of missiles){const l=Math.hypot(m.vx,m.vy),ux=m.vx/l,uy=m.vy/l,gem=m.k==='gem',sw=gem?Math.sin(m.age*20)*5*m.wave:0,x=m.x+ox-uy*sw,y=m.y+oy+ux*sw;
+    const tree=o.type==='tree',h=tree?[20,62,112][o.sz??1]:[9,19,30][o.sz??1],w=tree?h*.35:h*.6;
+    if(!o.zig||(o.zt-=dt)<=0){o.zt=.07;o.zig=[];
+      const jag=(x1,y1,x2,y2,d,thick)=>{if(d<3){o.zig.push([x1,y1,x2,y2,thick]);return}
+        const mx=(x1+x2)/2+(Math.random()-.5)*d*.45,my=(y1+y2)/2+(Math.random()-.5)*d*.3;
+        jag(x1,y1,mx,my,d/2,thick);jag(mx,my,x2,y2,d/2,thick);
+        if(thick&&d>10&&Math.random()<.6)jag(mx,my,mx+(Math.random()-.5)*d,my-Math.random()*d*.6,d*.45,false)};
+      for(let k=0;k<3;k++)jag((Math.random()-.5)*5,0,(Math.random()-.5)*w*2,-h*(.55+Math.random()*.4),h*.8,true)}
+    const al=Math.min(1,o.crack),X=o.x+ox,Y=o.y+oy;g.globalCompositeOperation='lighter';
+    for(const[x1,y1,x2,y2,thick]of o.zig){const n=Math.ceil(Math.max(Math.abs(x2-x1),Math.abs(y2-y1)))||1;
+      for(let i=0;i<=n;i++){const x=Math.round(X+x1+(x2-x1)*i/n),y=Math.round(Y+y1+(y2-y1)*i/n);
+        if(thick){rect(x-1,y,3,1,`rgba(30,110,255,${al*.35})`);rect(x,y,1,1,`rgba(225,248,255,${al})`)}else rect(x,y,1,1,`rgba(80,180,255,${al*.8})`)}}
+    g.globalCompositeOperation='source-over';
+    if(Math.random()<dt*25)spk(o.x+(Math.random()-.5)*w,o.y-h*Math.random(),2,35,'60,170,255')}
+  for(const m of missiles){const l=Math.hypot(m.vx,m.vy),ux=m.vx/l,uy=m.vy/l,gem=m.k==='gem',sw=0,x=m.x+ox-uy*sw,y=m.y+oy+ux*sw;
     for(let i=0;i<14;i++)rect(Math.round(x-ux*i),Math.round(y-uy*i),1,1,`rgba(${gem?TQ:WH},${(14-i)/18})`);
     if(gem){const z=m.size;for(let j=-z;j<=z;j++){const h=Math.round((z-Math.abs(j))/1.6);for(let k=-h;k<=h;k++)rect(Math.round(x+ux*j-uy*k),Math.round(y+uy*j+ux*k),1,1,k<0?'#bffff5':'#00c9ac')}rect(Math.round(x+ux),Math.round(y+uy),1,1,'#fff')}
     else{for(let j=-3;j<=3;j++)rect(Math.round(x+ux*j),Math.round(y+uy*j),1,1,j>1?'#eef4fa':'#8d5a34');rect(Math.round(x-ux*3-uy),Math.round(y-uy*3+ux),1,1,'#fff');rect(Math.round(x-ux*3+uy),Math.round(y-uy*3-ux),1,1,'#fff')}}
+  if(tool==='m009'&&act.id!==null){ // прицел рывка: серая полоса, как у инструментов
+    const c=power(),a=Math.atan2(cur.y,cur.x),L=zapLen(c),ux=Math.cos(a),uy=Math.sin(a),R0=Math.ceil(L)+3;
+    for(let j=-R0;j<=R0;j++)for(let i=-R0;i<=R0;i++){
+      const t=Math.max(3,Math.min(L,i*ux+j*uy)),d=Math.hypot(i-ux*t,j-uy*t);
+      if(d<=2.6)rect(px+i,py+j,1,1,d>1.6?'rgba(55,55,63,.75)':'rgba(120,120,130,.38)');
+    }
+  }
+  if(zap||flare>0||bolts.length||ghosts.length||arcs.length){
+    g.globalCompositeOperation='lighter';
+    if(zap){const a=zap.path[0],n=Math.ceil(Math.hypot(P.x-a.x,P.y-a.y));
+      for(let i=0;i<=n;i++){const k=i/(n||1),x=Math.round(a.x+(P.x-a.x)*k)+ox,y=Math.round(a.y+(P.y-a.y)*k)+oy,j=Math.round((Math.random()-.5)*4);
+        rect(x-1,y-1,3,3,`rgba(0,170,160,${.15+.35*k})`);rect(x,y,1,1,'#7affea');rect(x-Math.round(zap.vy*j),y+Math.round(zap.vx*j),1,1,'#6ff5e6')}}
+    for(const h of ghosts){const x=Math.round(h.x)+ox,y=Math.round(h.y)+oy;rect(x-2,y-2,5,5,`rgba(0,150,140,${h.life})`);rect(x-1,y-1,3,3,`rgba(110,245,230,${h.life*2})`)}
+    for(const h of arcs)for(let k=0;k<7;k++){let x=h.x+ox,y=h.y+oy,q=k*.9+h.life*20; // ветвистые молнии
+      for(let d=0;d<14;d++){q+=(Math.random()-.5)*1.3;x+=Math.cos(q);y+=Math.sin(q);rect(Math.round(x),Math.round(y),1,1,d<6?`rgba(120,255,235,${h.life*4})`:`rgba(0,235,200,${h.life*4})`)}}
+    if(flare>0){const x=Math.round(P.x)+ox,y=Math.round(P.y)+oy,r=Math.round((.2-flare)*90)+3,al=flare*5;
+      for(let i=0;i<48;i++){const q=i/48*6.283;rect(x+Math.round(Math.cos(q)*r),y+Math.round(Math.sin(q)*r*.7),1,1,`rgba(0,255,215,${al})`)}
+      for(let d=2;d<r+5;d++)for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1]])rect(x+u*d,y+v*d,1,1,`rgba(0,235,200,${al*(1-d/(r+5))})`)}
+    for(const b of bolts){const al=Math.min(1,b.life*3);rect(Math.round(b.x)+ox,Math.round(b.y)+oy,1,1,`rgba(${b.c},${al})`);rect(Math.round(b.x-b.vx*.025)+ox,Math.round(b.y-b.vy*.025)+oy,1,1,`rgba(${b.c},${al*.5})`)}
+    g.globalCompositeOperation='source-over';
+  }
+  for(const f of fumes){const x=Math.round(f.x)+ox,y=Math.round(f.y)+oy,a=Math.min(.6,f.life*.6),z=f.life<.6?3:2;
+    rect(x,y,z,z,`rgba(18,10,30,${a})`);if(z===2)rect(x,y,1,1,`rgba(110,80,160,${a*.7})`)}
   for(const h of heals){const x=Math.round(h.x)+ox,y=Math.round(h.y)+oy,c=`rgba(120,255,160,${h.life})`;rect(x,y-1,1,3,c);rect(x-1,y,3,1,c)}
   for(const n of nums)text(String(n.v),Math.round(n.x)+ox-3,Math.round(n.y)+oy,'#c9c9c9');
   W=W0;H=H0;
@@ -1216,6 +1249,8 @@ addEventListener('pointerup',()=>{ // в приложении всегда во 
   if(req&&window.matchMedia&&matchMedia('(display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui)').matches&&!d.fullscreenElement&&!d.webkitFullscreenElement){
     try{const p=req.call(el,{navigationUI:'hide'});if(p)p.catch(()=>{})}catch(e){}}
 },true);
+$('pad').addEventListener('click',e=>{const d=e.target.dataset.d;if(d===undefined)return;const c=$('code');
+  c.value=d==='x'?c.value.slice(0,-1):(c.value+d).slice(0,4)});
 $('lok').onclick=enterCode;$('lback').onclick=()=>show('');
 $('cclose').onclick=()=>show('');
 let tapKey='',tapAt=0;
