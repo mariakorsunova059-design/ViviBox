@@ -3,7 +3,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#08120c">
-<title>ViviBox 2.5</title>
+<title>ViviBox 2.6</title>
 <meta name="claude:search" content="Пиксельная игра с видом сверху, в духе Террарии. Синий пиксель с топором, киркой и мечом рубит деревья, добывает камень, встречает зверей и врагов, складывает добычу в инвентарь.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#0c110f;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block;touch-action:none;image-rendering:pixelated}</style>
@@ -31,8 +31,8 @@
 </style>
 <button id="zin" aria-label="Приблизить">+</button><button id="zout" aria-label="Отдалить">−</button><button id="pause">II</button><button id="full" aria-label="Полный экран">⛶</button>
 <style>#pause,#full,#zin,#zout{padding:0!important;font-size:10px!important;line-height:1;box-shadow:inset 0 0 0 1px #3d5a45!important}button:disabled{opacity:.4}</style>
-<div class="scr on" id="load"><h1>VIVIBOX <span class="ver">2.5</span></h1><span class="sub">Загрузка… <small>версия 2.5</small></span><div id="bar"><i></i></div></div>
-<div class="scr" id="menu"><h1>VIVIBOX <span class="ver">2.5</span></h1><button id="resume">Продолжить</button><button data-go="chars">Играть</button><button data-go="net">Сетевая игра</button><button data-go="set">Настройки</button></div>
+<div class="scr on" id="load"><h1>VIVIBOX <span class="ver">2.6</span></h1><span class="sub">Загрузка… <small>версия 2.6</small></span><div id="bar"><i></i></div></div>
+<div class="scr" id="menu"><h1>VIVIBOX <span class="ver">2.6</span></h1><button id="resume">Продолжить</button><button data-go="chars">Играть</button><button data-go="net">Сетевая игра</button><button data-go="set">Настройки</button></div>
 <div class="scr" id="net"><h1>ПО СЕТИ</h1><button id="nhost">Создать игру</button><input type="text" id="ncode" inputmode="numeric" maxlength="4" placeholder="Код друга"><button id="njoin">Присоединиться</button><div id="nstat" style="text-align:center;max-width:90vw"></div><button id="ngo">В игру</button><button data-go="menu">Назад</button></div>
 <div class="scr" id="chars"><h1>ПЕРСОНАЖИ</h1><div class="list" id="clist"></div><button data-go="char">Создать персонажа</button><button data-go="menu">Назад</button></div>
 <div class="scr" id="worlds"><h1>МИРЫ</h1><div class="list" id="wlist"></div><button data-go="world">Создать мир</button><button data-go="chars">Назад</button></div>
@@ -84,6 +84,7 @@
 #items{max-height:44vh;overflow-y:auto;pointer-events:auto}
 #craft{grid-template-columns:repeat(4,var(--c))!important;max-height:70vh;overflow-y:auto;pointer-events:auto;align-content:start}
 </style>
+<div class="scr" id="lockscr"><h1>ЗАМОК</h1><div id="lmsg"></div><input type="text" id="code" inputmode="numeric" maxlength="4"><button id="lok">Открыть</button><button id="lback">Назад</button></div>
 <div class="scr" id="chest">СУНДУК<div id="cin"></div>МОИ ВЕЩИ<div id="cmy"></div><button id="cclose">Закрыть</button></div>
 <style>#dead{background:rgba(3,2,5,.86)}</style>
 <div class="scr" id="dead"><h1>ТЫ ПОГИБ</h1><button id="restart">Рестарт</button></div>
@@ -460,7 +461,7 @@ const RECIPES=[['plank',2,'wood',1],['bench',1,'plank',8],['block',2,'stone',1,'
 let picked=-1,held=null,invOpen=false; // рецепт, нажатый один раз
 const urls=new Map(),url=c=>{let u=urls.get(c);if(!u)urls.set(c,u=c.toDataURL());return u};
 const icon=t=>`<img src="${url(S[t])}" alt="${ITEMS[t]||t}">`;
-const can=([out,n,from,need,st,f2,n2])=>inv[from]>=need&&(!f2||inv[f2]>=n2);
+const can=([out,n,from,need,st,f2,n2])=>(inv[out]||0)<maxOf(out)&&inv[from]>=need&&(!f2||inv[f2]>=n2);
 function openInv(){
   show('inv');picked=-1;held=null;$('pop').style.display='none';drawInv();
 }
@@ -472,9 +473,9 @@ function popup(e,r){
   p.style.display='flex';p.style.left=Math.max(4,Math.min(innerWidth-110,e.clientX-100))+'px';p.style.top=Math.max(4,Math.min(innerHeight-50,e.clientY+14))+'px';
 }
 function drawInv(){
-  setHTML('hot',cfg.bar.map((t,i)=>`<button data-slot="${i}" aria-label="ячейка ${i+1}">${t?icon(t):''}${t&&ITEMS[t]&&!t.includes('_')?numImg(inv[t]||0):''}</button>`).join(''));
+  setHTML('hot',cfg.bar.map((t,i)=>`<button data-slot="${i}" aria-label="ячейка ${i+1}">${t?icon(t):''}${t&&ITEMS[t]&&maxOf(t)>1?numImg(inv[t]||0):''}</button>`).join(''));
   const have=[...TOOLS,...Object.keys(ITEMS).filter(t=>inv[t]>0)];
-  let h='';for(let i=0;i<Math.max(32,Math.ceil(have.length/8)*8);i++){const t=have[i];h+=t?`<button data-item="${t}" class="${t===tool?'sel':''}">${icon(t)}${ITEMS[t]&&!t.includes('_')?numImg(inv[t]):''}</button>`:'<button data-empty="1" aria-label="пусто"></button>'}
+  let h='';for(let i=0;i<Math.max(32,Math.ceil(have.length/8)*8);i++){const t=have[i];h+=t?`<button data-item="${t}" class="${t===tool?'sel':''}">${icon(t)}${ITEMS[t]&&maxOf(t)>1?numImg(inv[t]):''}</button>`:'<button data-empty="1" aria-label="пусто"></button>'}
   setHTML('items',h);
   setHTML('craft',RECIPES.map((r,i)=>r[4]&&!stationNear(r[4])?'':`<button data-craft="${i}" class="${i===picked?'sel ':''}${can(r)?'':'no'}">${icon(r[0])}${numImg(r[1])}</button>`).join(''));
 }
@@ -658,8 +659,8 @@ function drawChest(){
 }
 function tapChest(x,y){
   const wx=(x-view.cx)/(view.z||1)+view.hx-view.ox,wy=(y-view.cy)/(view.z||1)+view.hy-view.oy;
-  for(const[k,b]of built){if(b.type!=='chest')continue;const[tx,ty]=k.split(',').map(Number),a=tx*4+2,c=ty*4+2;
-    if(Math.hypot(wx-a,wy-c)<8&&Math.hypot(P.x-a,P.y-c)<30){openChest(b);return true}}
+  for(const[k,b]of built){if(b.type!=='chest'&&b.type!=='lock')continue;const[tx,ty]=k.split(',').map(Number),a=tx*4+2,c=ty*4+2;
+    if(Math.hypot(wx-a,wy-c)<8&&Math.hypot(P.x-a,P.y-c)<30){b.type==='lock'?openLock(b):openChest(b);return true}}
   return false;
 }
 let gridVer=0,gridKey='',grid=new Map();
@@ -670,6 +671,22 @@ function nearBy(x,y){
       for(let i=Math.floor((o.x-24)/48);i<=Math.floor((o.x+24)/48);i++)for(let j=Math.floor((o.y-34)/48);j<=Math.floor((o.y+12)/48);j++){
         const k=i*4096+j;let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(o)}}}
   return grid.get(Math.floor(x/48)*4096+Math.floor(y/48))||[];
+}
+// оружие, инструменты и шахта не складываются в стопки
+function maxOf(k){return k.includes('_')||k==='m009'||k==='staff'||k==='mine'?1:99}
+// сундук с кодом
+ITEMS.lock='Сундук с кодом';inv.lock=0;PLACE.push('lock');RECIPES.push(['lock',1,'iron',8]);
+S.lock=art(12,12,d=>{d('#15191a',0,2,12,10);d('#59625f',1,3,10,8);d('#77827e',1,3,10,2);d('#15191a',0,6,12,1);d('#3d4543',1,9,10,1);
+  d('#c8b060',4,6,4,4);d('#c8b060',5,4,2,2);d('#15191a',5,7,2,2)});
+TILE.lock=[px4(['jjjj','kyyk','jyyj','kkkk'])];
+let lockRef=null;
+function openLock(b){lockRef=b;$('code').value='';$('lmsg').textContent=b.code?'Введи код':'Придумай код из 4 цифр';show('lockscr')}
+function enterCode(){
+  const v=$('code').value.trim();
+  if(!/^\d{4}$/.test(v)){$('lmsg').textContent='Нужны 4 цифры';return}
+  if(!lockRef.code)lockRef.code=v;
+  if(v!==lockRef.code){$('lmsg').textContent='Неверный код';$('code').value='';return}
+  openChest(lockRef);
 }
 const BLOCKING=o=>o.type==='tree'||o.type==='rock'||o.type==='dummy'||!!ORES[o.type];
 const solid=(x,y)=>water(x,y)||nearBy(x,y).some(o=>o.hp>0&&inBody(o,x,y));
@@ -725,7 +742,7 @@ function update(dt){
   goo=goo.filter(d=>d.life>0);if(goo.length>900)goo.splice(0,goo.length-900);
   smoky=false;
   for(const f of fumes){f.x+=f.vx*dt;f.y+=f.vy*dt;f.life-=dt}fumes=fumes.filter(f=>f.life>0);
-  for(const k in inv)if(inv[k]>99)inv[k]=99;
+  for(const k in inv)if(inv[k]>maxOf(k))inv[k]=maxOf(k);
   calm+=dt;if((roomT-=dt)<=0){roomT=.25;hidden=indoors()}
   // монстры булькают и рычат, когда рядом
   growlT-=dt;
@@ -992,7 +1009,7 @@ function draw(dt){
   if(calm>8&&P.hp<100){const gl=Math.floor(sec*45)%60;rect(5,7,bw,6,`rgba(90,255,140,${.12+.1*Math.sin(sec*6)})`);if(gl<bw)rect(5+gl,7,2,6,'rgba(150,255,180,.7)')}
   const now=performance.now();hits=hits.filter(h=>now-h.t<3000);
   g.globalAlpha=.55;
-  [...cfg.bar,'bag'].forEach((t,i)=>{const r=slot(i);box(r,!!t&&t===tool);if(t){g.globalAlpha=ITEMS[t]&&!(inv[t]>0)?.2:.55;g.drawImage(S[t],r.x+3,r.y+3,7,7);if(ITEMS[t]&&!t.includes('_')){const q=String(inv[t]||0);text(q,r.x+13-q.length*4,r.y+7,'#fff')}g.globalAlpha=.55}});
+  [...cfg.bar,'bag'].forEach((t,i)=>{const r=slot(i);box(r,!!t&&t===tool);if(t){g.globalAlpha=ITEMS[t]&&!(inv[t]>0)?.3:1;g.drawImage(S[t],r.x+3,r.y+3,7,7);if(ITEMS[t]&&maxOf(t)>1){const q=String(inv[t]||0);text(q,r.x+13-q.length*4,r.y+7,'#fff')}g.globalAlpha=.55}});
   stick(move);stick(act);g.globalAlpha=1;
   if(open){
     const c=cell(0);rect(0,0,W,H,'rgba(0,0,0,.45)');rect(c.x-6,c.y-6,97,53,PAL.k);rect(c.x-5,c.y-5,95,51,'#2b2d42');
@@ -1026,7 +1043,8 @@ function newWorld(){ // один и тот же seed даёт тот же мир
   }
   Math.random=real;
   P.x=P.y=cam.x=cam.y=0;P.hp=100;for(const k in inv)inv[k]=0;
-  dead=false;gridVer++;built.set('4,-3',{type:'chest',hp:30,store:Object.fromEntries(Object.keys(ITEMS).map(k=>[k,k.includes('_')||k==='m009'?1:99]))});solids=bigs();
+  dead=false;gridVer++;built.set('4,-3',{type:'chest',hp:30,store:Object.fromEntries(Object.keys(ITEMS).map(k=>[k,maxOf(k)]))});built.set('0,-4',{type:'lock',hp:30,code:'1234',store:Object.fromEntries(Object.keys(ITEMS).map(k=>[k,maxOf(k)]))}); // ТЕСТ
+  solids=bigs();
   cfg.bar=cfg.bar.map(t=>t==='m009'?null:t);
   bolts=[];zap=null;ghosts=[];arcs=[];shake=0; // меч009 пока выдаётся сразу
 }
@@ -1116,7 +1134,7 @@ $('inv').addEventListener('click',e=>{
     drawInv();return}
   if(b.dataset.craft===undefined)return;
   const i=+b.dataset.craft,r=RECIPES[i],[out,n,from,need]=r;
-  if(picked===i&&can(r)){inv[from]-=need;if(r[5])inv[r[5]]-=r[6];inv[out]=Math.min(99,inv[out]+n);sfx('craft')}
+  if(picked===i&&can(r)){inv[from]-=need;if(r[5])inv[r[5]]-=r[6];inv[out]=Math.min(maxOf(out),inv[out]+n);sfx('craft')}
   else picked=i;
   popup(e,r);drawInv();
 });
@@ -1125,12 +1143,13 @@ addEventListener('pointerup',()=>{ // в приложении всегда во 
   if(req&&window.matchMedia&&matchMedia('(display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui)').matches&&!d.fullscreenElement&&!d.webkitFullscreenElement){
     try{const p=req.call(el,{navigationUI:'hide'});if(p)p.catch(()=>{})}catch(e){}}
 },true);
+$('lok').onclick=enterCode;$('lback').onclick=()=>show('');
 $('cclose').onclick=()=>show('');
 let tapKey='',tapAt=0;
 $('chest').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!chestRef)return;const{take,put}=b.dataset,st=chestRef.store,t=take||put;if(!t)return;
   const k=(take?'t':'p')+t,now=performance.now(),all=k===tapKey&&now-tapAt<350;tapKey=k;tapAt=now;
-  const n=Math.max(0,Math.min(all?999:1,take?st[t]||0:inv[t]||0,take?99-(inv[t]||0):999-(st[t]||0)));
+  const n=Math.max(0,Math.min(all?999:1,take?st[t]||0:inv[t]||0,take?maxOf(t)-(inv[t]||0):999-(st[t]||0)));
   if(take){st[t]-=n;inv[t]=(inv[t]||0)+n}else{inv[t]-=n;st[t]=(st[t]||0)+n}
   drawChest();
 });
