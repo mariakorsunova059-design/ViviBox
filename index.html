@@ -3,7 +3,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#08120c">
-<title>ViviBox 3.7</title>
+<title>ViviBox 3.8</title>
 <meta name="claude:search" content="Пиксельная игра с видом сверху, в духе Террарии. Синий пиксель с топором, киркой и мечом рубит деревья, добывает камень, встречает зверей и врагов, складывает добычу в инвентарь.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#0c110f;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block;touch-action:none;image-rendering:pixelated}</style>
@@ -31,8 +31,8 @@
 </style>
 <button id="zin" aria-label="Приблизить">+</button><button id="zout" aria-label="Отдалить">−</button><button id="pause">II</button><button id="full" aria-label="Полный экран">⛶</button>
 <style>#pause,#full,#zin,#zout{padding:0!important;font-size:10px!important;line-height:1;box-shadow:inset 0 0 0 1px #3d5a45!important}button:disabled{opacity:.4}</style>
-<div class="scr on" id="load"><h1>VIVIBOX <span class="ver">3.7</span></h1><span class="sub">Загрузка… <small>версия 3.7</small></span><div id="bar"><i></i></div></div>
-<div class="scr" id="menu"><h1>VIVIBOX <span class="ver">3.7</span></h1><button id="resume">Продолжить</button><button data-go="chars">Играть</button><button id="netbtn">Игра по коду комнаты</button><button data-go="set">Настройки</button></div>
+<div class="scr on" id="load"><h1>VIVIBOX <span class="ver">3.8</span></h1><span class="sub">Загрузка… <small>версия 3.8</small></span><div id="bar"><i></i></div></div>
+<div class="scr" id="menu"><h1>VIVIBOX <span class="ver">3.8</span></h1><button id="resume">Продолжить</button><button data-go="chars">Играть</button><button id="netbtn">Игра по коду комнаты</button><button data-go="set">Настройки</button></div>
 <div class="scr" id="net"><h1>КОМНАТА</h1><button id="nhost">Создать комнату</button><div id="ncodeview" style="font-size:34px;letter-spacing:8px"></div><input type="text" id="ncode" inputmode="numeric" maxlength="4" placeholder="Код комнаты"><button id="njoin">Присоединиться</button><div id="nstat" style="text-align:center;max-width:90vw"></div><button id="ngo">В игру</button><button data-go="menu">Назад</button></div>
 <div class="scr" id="chars"><h1>ПЕРСОНАЖИ</h1><div class="list" id="clist"></div><button data-go="char">Создать персонажа</button><button data-go="menu">Назад</button></div>
 <div class="scr" id="worlds"><h1>МИРЫ</h1><div class="list" id="wlist"></div><button data-go="world">Создать мир</button><button data-go="chars">Назад</button></div>
@@ -86,6 +86,13 @@
 </style>
 <div class="scr" id="lockscr"><h1>ЗАМОК</h1><div id="lmsg"></div><input type="text" id="code" readonly maxlength="4" placeholder="----"><div id="pad"><button data-d="1">1</button><button data-d="2">2</button><button data-d="3">3</button><button data-d="4">4</button><button data-d="5">5</button><button data-d="6">6</button><button data-d="7">7</button><button data-d="8">8</button><button data-d="9">9</button><button data-d="0">0</button><button data-d="x">Стереть</button></div><button id="lok">Открыть</button><button id="lback">Назад</button></div>
 <div class="scr" id="chest">СУНДУК<div id="cin"></div>МОИ ВЕЩИ<div id="cmy"></div><button id="cclose">Закрыть</button></div>
+<link href="https://fonts.googleapis.com/css2?family=Rubik+Wet+Paint&display=swap" rel="stylesheet">
+<style>#bossui{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 6px);width:min(92vw,520px);pointer-events:none;text-align:center}
+#bossui .bn{font:24px 'Rubik Wet Paint',Georgia,serif;color:#e0202c;letter-spacing:2px;text-shadow:2px 2px 0 #000,0 0 12px #ff0018;animation:bsh 1.3s infinite alternate}
+@keyframes bsh{to{text-shadow:2px 2px 0 #000,0 0 22px #ff0018}}
+#bossui .bb{position:relative;height:18px;background:#1c0105;border:2px solid #d8c9a8;box-shadow:0 0 0 2px #000,0 0 14px #900}
+#bossui i,#bossui b{position:absolute;left:0;top:0;bottom:0}#bossui i{background:#ffb08a;transition:width .8s .2s}#bossui b{background:linear-gradient(#ff4650,#a80d18 50%,#5a050e)}
+#bossui span{position:relative;font:bold 13px/18px monospace;color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000}</style>
 <style>#dead{background:rgba(3,2,5,.86)}</style>
 <div class="scr" id="dead"><h1>ТЫ ПОГИБ</h1><button id="restart">Рестарт</button></div>
 <style>#tip{display:none!important}
@@ -290,7 +297,7 @@ for(const t in MOB)for(let i=0;i<(MOB[t].n||0);i++)objs.push(make(t));
 const P={x:0,y:0,hp:100,face:1},cam={x:0,y:0},inv={wood:0,stone:0,plank:0,block:0,bench:0,door:0,clot:0,altar:0,staff:0,m009:0,mine:0,smoke:0,coal:0,iron:0,silver:0,gold:0,diamond:0,spark:0};
 const TOOLS=['axe','pick','sword'];let tool='sword',open=false,swing=0,cd=0,ang=0,hits=[],total=0,nums=[],shots=[];
 let R=26,move={id:null,dx:0,dy:0},act={id:null,dx:0,dy:0};
-function place(){move.x=cfg.swap?W-R-11:R+10;act.x=cfg.swap?R+10:W-R-11;move.y=act.y=H-R-18}
+function place(){move.x=cfg.swap?W-R-11:R+10;act.x=cfg.swap?R+10:W-R-11;move.y=act.y=H-R-18-(inArena?19:0)}
 const slot=i=>({x:W-14*(8-i)-2,y:W<190?46:6}); // 0..2 инструменты, 3 инвентарь
 function cell(i){return{x:Math.floor(W/2)-43+(i%4)*22,y:Math.floor(H/2)-24+Math.floor(i/4)*22}}
 const inside=(x,y,r)=>x>=r.x&&x<r.x+19&&y>=r.y&&y<r.y+19;
@@ -353,6 +360,7 @@ function drag(j,e){let dx=(gx(e)-j.x)/R,dy=(gy(e)-j.y)/R,l=Math.hypot(dx,dy);if(
 cv.addEventListener('pointerdown',e=>{
   e.preventDefault();const x=gx(e),y=gy(e);
   for(let i=0;i<8;i++)if(x>=slot(i).x&&x<slot(i).x+13&&y>=slot(i).y&&y<slot(i).y+13){if(i===7){invOpen?show(''):openInv()}else if(cfg.bar[i])tool=cfg.bar[i];return}
+  if(!open){const d=dashBtn();if(Math.hypot(x-d.x,y-d.y)<=11){dodge();return}}
   const mb=modeBtn(),kb=breakBtn();
   if(Math.hypot(x-mb.x,y-mb.y)<=11){breakMode=!breakMode;breakId=null;return}
   if(breakMode&&Math.hypot(x-kb.x,y-kb.y)<=12){breakId=e.pointerId;cv.setPointerCapture(e.pointerId);breakCd=0;return}
@@ -777,11 +785,20 @@ function breakStep(dt){
 const modeBtn=()=>({x:cfg.swap?act.x+R+11:act.x-R-11,y:act.y+15}),breakBtn=()=>({x:cfg.swap?move.x-R-12:move.x+R+13,y:move.y});
 // ===== босс: Сердце крови =====
 let inArena=false,arenaSave=null,dis=null,warns=[],gore=[],invul=0,wonT=0;
-const AW=92,AH=70,BHP=1600;
+const AW=92,AH=70,BHP=6000;
 ITEMS.summon='Призывалка босса';inv.summon=0;MOB.boss={hp:BHP,tool:'sword'};RECIPES.push(['summon',1,'clot',99]);
 S.summon=art(12,12,d=>{d('#d8c9a8',1,9,10,2);d('#8d8270',2,11,8,1);d('#d8c9a8',1,4,1,5);d('#d8c9a8',10,4,1,5);d('#d8c9a8',2,3);d('#d8c9a8',9,3);
   d('#7a0912',3,3,6,6);d('#7a0912',4,2,4,8);d('#c4121e',4,3,4,5);d('#ff5d66',5,4,2,2);d('#ffd0d4',5,4);d('#2a0308',6,6,2,2);d('#c4121e',6,0,1,2);d('#c4121e',4,1)});
 const boss=(x,y,hp,r)=>({type:'boss',x,y,hp,max:hp,r,flash:0,state:'idle',t:1.6,vx:0,vy:0,a:0});
+let bui=null;
+function bossUI(){
+  if(!bui){bui=document.createElement('div');bui.id='bossui';
+    bui.innerHTML='<div class="bn">СФОРМИРОВАВШЕЕСЯ</div><div class="bb"><i></i><b></b><span></span></div>';
+    document.body.insertBefore(bui,document.querySelector('.scr'))}
+  const on=inArena&&!wonT&&!dead;bui.style.display=on?'block':'none';if(!on)return;
+  const hp=Math.ceil(objs.reduce((a,o)=>a+(o.type==='boss'?Math.max(0,o.hp):0),0)),p=hp/BHP*100+'%';
+  const[lag,fill,num]=bui.querySelector('.bb').children;lag.style.width=fill.style.width=p;num.textContent=hp+' / '+BHP;
+}
 function summon(){
   if(dis||inArena||inMine||dead||!(inv.summon>0))return;
   inv.summon--;const img=document.createElement('canvas');img.width=cv.width;img.height=cv.height;img.getContext('2d').drawImage(cv,0,0);
@@ -789,11 +806,11 @@ function summon(){
 }
 function enterArena(){
   arenaSave={objs:objs.slice(),built:[...built],x:P.x,y:P.y,drops};
-  inArena=true;objs.splice(0,objs.length,boss(0,-42,BHP,17));built.clear();solids=[];gridVer++;
-  P.x=0;P.y=28;cam.x=0;cam.y=0;travel();P.x=0;P.y=28;cam.y=0;warns=[];gore=[];wonT=0;
+  inArena=true;objs.splice(0,objs.length,boss(0,-40,BHP,21));built.clear();solids=[];gridVer++;
+  place();P.x=0;P.y=28;cam.x=0;cam.y=0;travel();P.x=0;P.y=28;cam.y=0;warns=[];gore=[];wonT=0;
 }
 function leaveArena(){
-  if(!inArena)return;inArena=false;
+  if(!inArena)return;inArena=false;place();
   objs.splice(0,objs.length,...arenaSave.objs);built.clear();for(const[k,v]of arenaSave.built)built.set(k,v);gridVer++;solids=bigs();
   cam.x=arenaSave.x;cam.y=arenaSave.y;const back=arenaSave.drops;travel();drops=back;warns=[];gore=[];
 }
@@ -804,7 +821,7 @@ function bossStep(dt){
   const list=objs.filter(o=>o.type==='boss');
   if(!list.length){if(!wonT){spk(0,0,120,140,'255,60,70');sfx('craft')}wonT+=dt;if(wonT>3.5&&!dead)leaveArena();return}
   for(const b of list){
-    b.flash-=dt;b.t-=dt;const dx=P.x-b.x,dy=P.y-b.y,l=Math.hypot(dx,dy)||1,two=b.r<15;
+    b.flash-=dt;b.t-=dt;const dx=P.x-b.x,dy=P.y-b.y,l=Math.hypot(dx,dy)||1,two=!!b.side;
     if(!b.split&&!two&&b.hp<BHP/2){b.state='split';b.t=1.1;b.split=true}
     if(b.state==='idle'){b.x+=dx/l*9*dt;b.y+=dy/l*9*dt;
       if(b.t<=0){const next=['rain','dash','spiral'];b.n=(b.n??-1)+1;b.state=next[(b.n+(two&&b.vx>0?1:0))%3];
@@ -832,7 +849,7 @@ function bossStep(dt){
         if(b.t<=0){b.state='idle';b.t=1.4}}
     }else if(b.state==='split'){
       spray(b.x,b.y,8,0,0,60);
-      if(b.t<=0){const i=objs.indexOf(b),half=b.hp/2;const two2=[-1,1].map(s=>{const h=boss(b.x,b.y,half,12);
+      if(b.t<=0){const i=objs.indexOf(b),half=b.hp/2;const two2=[-1,1].map(s=>{const h=boss(b.x,b.y,half,15);
           h.side=s;h.split=true;h.state='charge';h.t=.5;h.vx=s;h.vy=.25;h.n=s>0?0:1;return h});
         objs.splice(i,1,...two2);shake=5;spk(b.x,b.y,80,120,'255,50,60');sfx('splat');sfx('dash')}
     }
@@ -847,17 +864,24 @@ function bossStep(dt){
   gore=gore.filter(q=>q.life>0);if(gore.length>500)gore.splice(0,gore.length-500);
 }
 function drawBoss(b,x,y,T){
-  const wind=b.state==='dash',split=b.state==='split',R=b.r*(wind?1-.12*Math.sin(T*30):1),st=split?1+(1.1-b.t)*.6:1;
-  for(let k=0;k<11;k++){const q=k*.571+Math.sin(T*.8+k)*.25,len=R*(1.45+.35*Math.sin(T*2+k*3)); // щупальца-сосуды
-    for(let d=R*.7;d<len;d++){const w=Math.sin(d*.45-T*5+k)*2,z=d<R*1.1?2:1;rect(Math.round(x+Math.cos(q)*d-Math.sin(q)*w),Math.round(y+Math.sin(q)*d*.8+Math.cos(q)*w),z,z,d>len-3?'#c4121e':'#4a040a')}}
-  for(let j=-Math.ceil(R);j<=R;j++)for(let i=-Math.ceil(R*st*1.15);i<=R*st*1.15;i++){
-    const an=Math.atan2(j,i),d=Math.hypot(i/st,j/.85)/(R*(1+.09*Math.sin(an*5+T*3)+.06*Math.sin(an*9-T*4)));
-    if(d>1||(split&&Math.abs(i)<(1.1-b.t)*6))continue;
-    const vein=Math.sin(an*7+Math.sin(d*9-T*2)*1.6)>.9;
-    rect(x+i,y+j,1,1,b.flash>0?'#fff':d>.86?'#1c0105':vein?'#e0202c':d<.34?'#2a0208':Math.sin(i*.5+T*2)+Math.sin(j*.6-T*1.4)>1.1?'#8d0c18':'#5a050e')}
-  const beat=Math.pow(Math.max(0,Math.sin(T*(b.hp<b.max/2?9:5))),4),h=Math.round(R*.2+beat*2); // бьющееся ядро
-  for(let j=-h;j<=h;j++){const w=h-Math.abs(j);rect(x-w,y+j,w*2+1,1,j<0?'#ff5d66':'#c4121e')}rect(x-1,y-1,2,2,'#ffd0d4');
-  for(let k=0;k<7;k++){const q=T*1.3+k*.9,rr=R*1.35;rect(Math.round(x+Math.cos(q)*rr),Math.round(y+Math.sin(q)*rr*.6),2,2,'#a8101c')}
+  const k=b.r/21*(b.state==='dash'?1-.1*Math.sin(T*30):1),split=b.state==='split',gap=split?(1.1-b.t)*12:0,white=b.flash>0;
+  const blob=(dx,dy,rx,ry,c)=>{rx*=k;ry*=k;const cx=Math.round(x+dx*k+Math.sign(dx)*gap),cy=Math.round(y+dy*k);
+    for(let j=-Math.floor(ry);j<=ry;j++){const w=Math.round(rx*Math.sqrt(Math.max(0,1-j*j/(ry*ry))));rect(cx-w,cy+j,w*2+1,1,white?'#fff':c)}};
+  const br=Math.sin(T*3);
+  blob(0,13,30,9,'#2b0207');blob(-17,15,13,4,'#3d040a');blob(19,14,12,4,'#3d040a'); // лужа
+  for(let i=0;i<9;i++){const q=i*.7+.2,len=(27+4*Math.sin(T*2+i*3))*k;for(let d=14*k;d<len;d+=1.5){const w=Math.sin(d*.4-T*4+i)*2;
+    rect(Math.round(x+Math.cos(q*1.3)*d+w),Math.round(y+Math.sin(q*1.3)*d*.6+5*k),2,2,white?'#fff':'#4a040a')}} // жилы
+  const H0=[[0,2,23,15],[-12,6,12,10],[13,5,13,11],[-8,-8,11,10],[9,-9,10,9],[0,-13,9,7],[-18,9,8,6],[19,10,7,5]];
+  H0.forEach((h,i)=>blob(h[0],h[1]+Math.sin(T*3+i)*.6,h[2]+1,h[3]+1,'#1c0105'));
+  H0.forEach((h,i)=>{const w=Math.sin(T*3+i)*.6;blob(h[0],h[1]+w,h[2],h[3],i%2?'#6b060f':'#560309');blob(h[0]-2,h[1]-3+w,h[2]*.55,h[3]*.4,'#8d0c18');blob(h[0]-4,h[1]-5+w,2,1.4,'#d8303a')});
+  for(let i=0;i<3;i++){blob(12+i*.5,-2+i*4,7-i,1,'#d8c9a8')} // рёбра
+  blob(-12,-4,5+br*.5,7+br*.5,'#8a3a52');blob(-13,-6,2,3,'#b8607a'); // лёгкое
+  for(let t=0;t<46;t++){const u=t/45,px=-16+u*31,py=9+Math.sin(u*19+T*2)*3.5;blob(px,py,2.2,2,'#7c2c3e');blob(px,py-.6,1.4,1,'#c9697a')} // кишки
+  const beat=Math.pow(Math.max(0,Math.sin(T*(b.hp<b.max/2?9:5))),4);
+  blob(0,-3,6+beat*1.5,6+beat*1.5,'#2a0208');blob(-2,-4,3.5+beat,4+beat,'#c4121e');blob(2,-2,3+beat,3.5+beat,'#a20f1a');blob(-3,-6,1,1,'#ffb0b6');blob(1,-10,1.5,4,'#b0303c'); // сердце
+  const lx=Math.sign(P.x-b.x),ly=Math.sign(P.y-b.y);
+  blob(7,-13,3.5,3,'#e8ddc8');blob(7+lx,-13+ly*.7,1.4,1.4,'#c4121e');blob(7+lx,-13+ly*.7,.6,.6,'#000'); // глаз следит
+  for(let i=0;i<6;i++){const u=(T*.9+i*.37)%1;rect(Math.round(x+(i*11-28)*k),Math.round(y+(2+u*13)*k),1,2,'#c4121e')} // капли
 }
 function toolSpark(f){
   if(!f.tool.endsWith('_spark'))return;
@@ -871,14 +895,6 @@ function toolSpark(f){
   if(kind==='pick'||kind==='axe'){
     const fits=o=>kind==='axe'?o.type==='tree':o.type==='rock'||!!ORES[o.type];
     const mid=o=>body(o)||{x:o.x,y:o.y,rx:bodyW(o),ry:4};
-    if(inArena){rect(-W,-H,W*3,H*3,'#000');
-    const x=ox-AW-1,y=oy-AH-1,w=AW*2+3,h=AH*2+3;rect(x-3,y-3,w+6,3,'#fff');rect(x-3,y+h,w+6,3,'#fff');rect(x-3,y,3,h,'#fff');rect(x+w,y,3,h,'#fff');
-    for(const q of warns){const cx=Math.round(q.x)+ox,cy=Math.round(q.y)+oy;
-      for(let i=0;i<20;i++){const a=i*.314;rect(cx+Math.round(Math.cos(a)*q.r),cy+Math.round(Math.sin(a)*q.r),1,1,'#ff3b3b')}
-      rect(cx-Math.round(q.r*(1-q.t)),cy,Math.round(q.r*(1-q.t)*2)+1,1,'rgba(255,60,60,.7)');
-      const k=1-q.t,bx=q.sx+(q.x-q.sx)*k,by=q.sy+(q.y-q.sy)*k-Math.sin(k*3.14)*30;rect(Math.round(bx)+ox-1,Math.round(by)+oy-1,3,3,'#c4121e')}
-    for(const b of objs)if(b.type==='boss'&&b.state==='dash')for(let d=b.r;d<130;d+=5)rect(Math.round(b.x+b.vx*d)+ox,Math.round(b.y+b.vy*d)+oy,2,2,'rgba(255,50,50,.75)');
-  }
   const near=objs.filter(fits).map(o=>({o,c:mid(o)}));
     const first=near.find(({c})=>{const dx=c.x-P.x,dy=c.y-P.y;let q=Math.atan2(dy,dx)-f.a;q=Math.atan2(Math.sin(q),Math.cos(q));
       return Math.hypot(dx,dy)<f.r+4+pad(c,Math.atan2(dy,dx))&&Math.abs(q)<=f.w});
@@ -930,6 +946,17 @@ S.crossbow=art(12,12,d=>{for(let i=0;i<9;i++){d('#4a3727',i+2,9-i);d('#6e5236',i
   for(let i=0;i<8;i++)d('#d8d0c0',4+i,1+i);d('#eef4fa',10,0,2,1);d('#eef4fa',11,0,1,2);d('#32261b',1,10,2,2)});
 const BLOCKING=o=>o.type==='tree'||o.type==='rock'||o.type==='dummy'||!!ORES[o.type];
 const solid=(x,y)=>water(x,y)||nearBy(x,y).some(o=>o.hp>0&&inBody(o,x,y));
+let dashT=0,dashCd=0,dashX=0,dashY=0;
+const dashBtn=()=>({x:cfg.swap?act.x+24:act.x-24,y:act.y-29});
+function dodge(){
+  if(dashCd>0||dead||dis)return;
+  let x=move.dx,y=move.dy;if(!x&&!y)x=P.face;
+  const l=Math.hypot(x,y)||1;dashX=x/l;dashY=y/l;dashT=.16;dashCd=.9;invul=Math.max(invul,.3);sfx('dash');
+}
+function dashStep(dt){
+  dashCd-=dt;if(dashT<=0||dead)return;const t=Math.min(dt,dashT);dashT-=dt;
+  walk(P,dashX*230*t,dashY*230*t);spk(P.x,P.y-2,4,30,'170,255,240');
+}
 function walk(o,dx,dy){
   if(o.phase>0){o.x=Math.max(-MH,Math.min(MH,o.x+dx));o.y=Math.max(-MH,Math.min(MH,o.y+dy));return}
   const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/1.5));
@@ -945,6 +972,7 @@ function update(dt){
   solids=bigs();
   if(dead){deadT+=dt;zapStep(dt);if(deadT>1.4)show('dead');return}
   cd-=dt;swing-=dt;
+  dashStep(dt);
   walk(P,move.dx*32*dt,move.dy*32*dt);if(move.dx)P.face=Math.sign(move.dx);
   // держишь правый джойстик в сторону — бьёшь без остановки
   for(const f of slashes){f.t+=dt/SWING;if(!f.done&&f.t>=.53){land(f);toolSpark(f)}}slashes=slashes.filter(f=>f.t<1);
@@ -1052,6 +1080,14 @@ function draw(dt){
     const x=tx*6+ox,y=ty*6+oy;rect(x,y,6,6,'#0e2230');
     if(!water(tx*6+3,ty*6-3))rect(x,y,6,1,'#35606a');
     if(Math.sin(T*1.5+tx*1.7+ty*2.9)>.93)rect(x+1,y+3,3,1,'#2f5a70');
+  }
+    if(inArena){rect(-W,-H,W*3,H*3,'#000');
+    const x=ox-AW-1,y=oy-AH-1,w=AW*2+3,h=AH*2+3;rect(x-3,y-3,w+6,3,'#fff');rect(x-3,y+h,w+6,3,'#fff');rect(x-3,y,3,h,'#fff');rect(x+w,y,3,h,'#fff');
+    for(const q of warns){const cx=Math.round(q.x)+ox,cy=Math.round(q.y)+oy;
+      for(let i=0;i<20;i++){const a=i*.314;rect(cx+Math.round(Math.cos(a)*q.r),cy+Math.round(Math.sin(a)*q.r),1,1,'#ff3b3b')}
+      rect(cx-Math.round(q.r*(1-q.t)),cy,Math.round(q.r*(1-q.t)*2)+1,1,'rgba(255,60,60,.7)');
+      const k=1-q.t,bx=q.sx+(q.x-q.sx)*k,by=q.sy+(q.y-q.sy)*k-Math.sin(k*3.14)*30;rect(Math.round(bx)+ox-1,Math.round(by)+oy-1,3,3,'#c4121e')}
+    for(const b of objs)if(b.type==='boss'&&b.state==='dash')for(let d=b.r;d<130;d+=5)rect(Math.round(b.x+b.vx*d)+ox,Math.round(b.y+b.vy*d)+oy,2,2,'rgba(255,50,50,.75)');
   }
   const near=objs.filter(o=>Math.abs(o.x-P.x)<W&&Math.abs(o.y-P.y)<H);
   Object.assign(view,{ox,oy});
@@ -1296,9 +1332,11 @@ function draw(dt){
   g.globalAlpha=.55;
   text('DPS '+(hits.reduce((a,h)=>a+h.dmg,0)/3).toFixed(1),5,31,'#d6e8c4');
   [...cfg.bar,'bag'].forEach((t,i)=>{const r=slot(i);box(r,!!t&&t===tool);if(t){g.globalAlpha=ITEMS[t]&&!(inv[t]>0)?.3:1;g.drawImage(S[t],r.x+3,r.y+3,7,7);if(ITEMS[t]&&maxOf(t)>1){const q=String(inv[t]||0);text(q,r.x+13-q.length*4,r.y+7,'#fff')}g.globalAlpha=.55}});
-  stick(move);stick(act);g.globalAlpha=1;
-  if(inArena){const hp=objs.reduce((a,o)=>a+(o.type==='boss'?Math.max(0,o.hp):0),0),w=Math.min(120,W-40),x=Math.round((W-w)/2),y=H-9;
-    if(wonT)text('0',x,y,'#fff');else{rect(x-1,y-1,w+2,5,'#fff');rect(x,y,w,3,'#1c0105');rect(x,y,Math.round(w*hp/BHP),3,'#d11824')}}
+  stick(move);stick(act);
+  {const d=dashBtn(),x=Math.round(d.x),y=Math.round(d.y);g.globalAlpha=dashCd>0?.25:.7;
+    for(let j=-9;j<=9;j++){const w=Math.round(Math.sqrt(81-j*j));rect(x-w,y+j,w*2+1,1,'#132219');rect(x-w,y+j,1,1,'#7fffe0');rect(x+w,y+j,1,1,'#7fffe0')}
+    for(let i=0;i<4;i++)for(const o of[-4,1]){rect(x+o+i,y-3+i,2,1,'#fff');rect(x+o+i,y+3-i,2,1,'#fff')}}
+  g.globalAlpha=1;bossUI();
   if(dis){const c=6,out=!dis.done,k=out?dis.t/1.3:(dis.t-1.3)/1.1;
     if(out)rect(0,0,W,H,'#000');
     for(let j=0;j<H/c;j++)for(let i=0;i<W/c;i++){const h=(hash(i*3+1,j*7+2)/100)*.6+(j/(H/c))*.4;
