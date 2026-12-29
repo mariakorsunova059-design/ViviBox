@@ -3,7 +3,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#08120c">
-<title>ViviBox 4.6</title>
+<title>ViviBox 4.8</title>
 <meta name="claude:search" content="Пиксельная игра с видом сверху, в духе Террарии. Синий пиксель с топором, киркой и мечом рубит деревья, добывает камень, встречает зверей и врагов, складывает добычу в инвентарь.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#0c110f;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block;touch-action:none;image-rendering:pixelated}</style>
@@ -31,8 +31,8 @@
 </style>
 <button id="zin" aria-label="Приблизить">+</button><button id="zout" aria-label="Отдалить">−</button><button id="pause">II</button><button id="full" aria-label="Полный экран">⛶</button>
 <style>#pause,#full,#zin,#zout{padding:0!important;font-size:10px!important;line-height:1;box-shadow:inset 0 0 0 1px #3d5a45!important}button:disabled{opacity:.4}</style>
-<div class="scr on" id="load"><h1>VIVIBOX <span class="ver">4.6</span></h1><span class="sub">Загрузка… <small>версия 4.6</small></span><div id="bar"><i></i></div></div>
-<div class="scr" id="menu"><h1>VIVIBOX <span class="ver">4.6</span></h1><button id="resume">Продолжить</button><button data-go="chars">Играть</button><button id="netbtn">Игра по коду комнаты</button><button data-go="ach">Достижения</button><button data-go="set">Настройки</button></div>
+<div class="scr on" id="load"><h1>VIVIBOX <span class="ver">4.8</span></h1><span class="sub">Загрузка… <small>версия 4.8</small></span><div id="bar"><i></i></div></div>
+<div class="scr" id="menu"><h1>VIVIBOX <span class="ver">4.8</span></h1><button id="resume">Продолжить</button><button data-go="chars">Играть</button><button id="netbtn">Игра по коду комнаты</button><button data-go="ach">Достижения</button><button data-go="set">Настройки</button></div>
 <div class="scr" id="ach"><h1>ДОСТИЖЕНИЯ</h1><div id="alist"></div><button data-go="menu">Назад</button></div>
 <div class="scr" id="net"><h1>СЕТЕВАЯ ИГРА</h1><div class="sub">Открыть свой мир</div><div id="nworlds"></div><div class="sub">Открытые миры</div><div id="nrooms"></div><div id="nstat" style="text-align:center;max-width:90vw"></div><button id="nfind">Обновить</button><button data-go="menu">Назад</button></div>
 <div class="scr" id="chars"><h1>ПЕРСОНАЖИ</h1><div class="list" id="clist"></div><button data-go="char">Создать персонажа</button><button data-go="menu">Назад</button></div>
@@ -146,14 +146,18 @@ class Conn extends Emitter{
   drop(){this.p.conns.delete(this.cid);const was=this.open;this.open=false;if(was)this.emit('close')}
 }
 class Peer extends Emitter{
-  constructor(id){super();this.id=id||'vbx-guest-'+rid();this.fixed=!!id;this.conns=new Map();this.ready=false;setTimeout(()=>this.start(0),0)}
-  start(n){
-    if(this.dead)return;if(n>=BROKERS.length)return this.emit('error',{type:'network'});
-    const c=this.m=mqtt.connect(BROKERS[n],{connectTimeout:6000,reconnectPeriod:0});
-    let ok=false;const next=()=>{if(!ok&&this.m===c){c.end(true);this.start(n+1)}};
-    c.on('error',next);c.on('close',next);
-    c.on('connect',()=>{ok=true;c.subscribe('vivibox46/'+this.id,()=>this.claim())});
-    c.on('message',(t,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(e){return}this.got(m)});
+  constructor(id){super();this.id=id||'vbx-guest-'+rid();this.fixed=!!id;this.conns=new Map();this.ready=false;setTimeout(()=>this.start(),0)}
+  start(){
+    if(this.dead)return;this.all=[];this.route=new Map();let started=false,failed=0;
+    const go=()=>{if(!started&&!this.dead){started=true;this.claim()}};
+    BROKERS.forEach(url=>{
+      const c=mqtt.connect(url,{connectTimeout:8000,reconnectPeriod:3000});
+      c.on('error',()=>{});
+      c.on('connect',()=>c.subscribe('vivibox47/'+this.id,()=>{if(!this.all.includes(c))this.all.push(c);if(this.all.length===BROKERS.length)go();else setTimeout(go,3500)}));
+      c.on('message',(t,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(e){return}this.got(m,c)});
+      (this.clients=this.clients||[]).push(c);
+    });
+    setTimeout(()=>{if(!this.all.length&&!this.dead)this.emit('error',{type:'network'})},10000);
   }
   claim(){ // свободно ли место для мира
     const go=()=>{if(this.dead)return;this.ready=true;this.emit('open',this.id);this.beat=setInterval(()=>this.tick(),2000)};
@@ -161,8 +165,10 @@ class Peer extends Emitter{
     this.probe=rid();this.put(this.id,{k:'who',c:this.probe});
     setTimeout(()=>{if(!this.taken)go()},1500);
   }
-  put(to,m){m.f=this.id;if(this.m)this.m.publish('vivibox46/'+to,JSON.stringify(m))}
-  got(m){
+  put(to,m){m.f=this.id;const r=this.route.get(to),x=JSON.stringify(m);for(const c of r?[r]:this.all)c.publish('vivibox47/'+to,x)}
+  got(m,via){
+    if(m.k==='open'&&this.conns.has(m.c))return;
+    if(m.k==='open'||m.k==='ack')this.route.set(m.f,via);
     if(m.k==='who'){if(this.ready)this.put(m.f,{k:'taken',c:m.c});return}
     if(m.k==='taken'){if(m.c===this.probe&&!this.ready){this.taken=true;this.emit('error',{type:'unavailable-id'})}return}
     if(m.k==='open'){if(!this.ready)return;const c=new Conn(this,m.f,m.c,m.meta);this.conns.set(m.c,c);this.put(m.f,{k:'ack',c:m.c});c.open=true;this.emit('connection',c);c.emit('open');return}
@@ -171,7 +177,7 @@ class Peer extends Emitter{
   }
   connect(to,o={}){const c=new Conn(this,to,rid(),o.metadata);this.conns.set(c.cid,c);this.put(to,{k:'open',c:c.cid,meta:o.metadata});return c}
   tick(){for(const c of this.conns.values()){this.put(c.to,{k:'beat',c:c.cid});if(c.open&&Date.now()-c.seen>15000)c.drop()}}
-  destroy(){for(const c of[...this.conns.values()])c.close();this.dead=true;clearInterval(this.beat);if(this.m)this.m.end()}
+  destroy(){for(const c of[...this.conns.values()])c.close();this.dead=true;clearInterval(this.beat);for(const c of this.clients||[])c.end(true)}
 }
 window.Peer=Peer;
 })();
@@ -315,7 +321,7 @@ const giant=()=>art(112,128,d=>{
   d('#120d0b',53,86,5,8);d('#120d0b',54,84,3,2);d('#000',54,87,3,6); // дупло
   for(let i=0;i<60;i++)d(i%2?'#3d5a3c':'#2f4a34',46+Math.random()*9,base-18+Math.random()*18,2,1);
   for(let i=0;i<30;i++){d('#2e231d',50-i,62-i*.8,4,3);d('#2e231d',59+i,58-i*.7,4,3)}
-  for(const[a,b,r]of[[56,24,23],[30,36,19],[82,34,20],[56,44,22],[18,54,12],[95,52,13],[40,16,15],[74,15,15],[36,52,12],[77,52,12]])leaves(d,a,b,r,4.6);
+  for(const[a,b,r]of[[56,24,23],[30,36,19],[82,34,20],[56,44,22],[18,54,12],[95,52,13],[40,16,15],[74,15,15],[36,52,12],[77,52,12]])leaves(d,a,b,r,4.8);
 });
 const SAPS=[0,1,2,3].map(sapling),GIANTS=[0,1,2].map(giant);
 // камни: булыжник, группа валунов и скала с уступами
@@ -1041,7 +1047,7 @@ function bossStep(dt){
       if(b.t<=0){b.state='charge';b.t=.55;sfx('dash')}
     }else if(b.state==='charge'){
       b.x+=b.vx*230*dt;b.y+=b.vy*230*dt;spray(b.x,b.y,6,-b.vx*30,-b.vy*30,50);
-      if((trailT-=dt)<=0){trailT=.025;trail.push({x:b.x,y:b.y+4,t:4.6})}
+      if((trailT-=dt)<=0){trailT=.025;trail.push({x:b.x,y:b.y+4,t:4.8})}
       if(Math.hypot(P.x-b.x,P.y-b.y)<b.r*.8)harm(30);
       if(Math.abs(b.x)>AW-b.r||Math.abs(b.y)>AH-b.r){b.t=0;shake=4;spray(b.x,b.y,50,0,0,90);sfx('splat')}
       if(b.t<=0){if(b.chain-->0){b.state='dash';b.t=two?.42:.55;sfx('hiss')}else{b.state='idle';b.t=two?.4:.7}}
@@ -1384,7 +1390,7 @@ function draw(dt){
       if(dash){long=5.5;short=1.5;ang2=a;
         for(const side of[-3,0,3])for(let d=5;d<15;d++)rect(Math.round(x-o.vx*d-o.vy*side),Math.round(y-1-o.vy*d+o.vx*side),1,1,`rgba(255,70,70,${(15-d)/16})`)}
       // шипы-отростки
-      for(let k=0;k<5;k++){const q=dash?a+Math.PI+(k-2)*.28:k*1.256+Math.sin(t+k)*.5,len=dash?7+k%2*2:wind?3:4.6+Math.sin(t*1.5+k*2);
+      for(let k=0;k<5;k++){const q=dash?a+Math.PI+(k-2)*.28:k*1.256+Math.sin(t+k)*.5,len=dash?7+k%2*2:wind?3:4.8+Math.sin(t*1.5+k*2);
         for(let d=2;d<len;d++)rect(bx+Math.round(Math.cos(q)*d),by-1+Math.round(Math.sin(q)*d*(dash?1:.7)),1,1,d>len-2?'#7a0c16':'#2c0207')}
       blob(bx,by,ang2,long,short,o.flash>0?'#fff':wind&&Math.sin(T*30)>0?'#8c0e1a':'#3d040b',o.flash>0?'#fff':'#160104');
       rect(bx+Math.round(Math.sin(t*.7)),by-1,1,1,dash||wind?'#ff3b30':'#7a101a');
@@ -1429,7 +1435,7 @@ function draw(dt){
     return o.y-P.y<[7,19,32][sz]&&Math.abs(o.x-P.x)<[5,13,21][sz]});
   if(!behindRock){if(!dead){const h=g.createRadialGradient(px+.5,py+.5,0,px+.5,py+.5,6);h.addColorStop(0,cfg.color+'40');h.addColorStop(1,cfg.color+'00');rect(px-6,py-6,13,13,h);rect(px-1,py-1,2,2,cfg.color);rect(px-1,py-1,1,1,'rgba(255,255,255,.55)')}
   if(mate&&!mate.dead&&mate.m===inMine&&!!mate.a===inArena){const x=Math.round(mate.x)+ox,y=Math.round(mate.y)+oy;if(inArena){rect(x-3,y-3,7,7,'#000');rect(x-2,y-2,5,5,'#fff');rect(x-1,y-1,3,3,mate.c)}rect(x,y,1,1,mate.c);rect(x,y,1,1,'rgba(255,255,255,.4)');rect(x,y-4,1,2,mate.c)}}
-  {const nick=(n,x,y)=>{const f=7/view.z,ny=Math.round(y)+oy-(inArena?11:6);g.font=f+'px vb';g.textAlign='center';g.fillStyle='#0d100e';g.fillText(n,Math.round(x)+ox+f/7,ny+f/7);g.fillStyle='#e8f0e0';g.fillText(n,Math.round(x)+ox,ny);g.textAlign='left'};
+  {const nick=(n,x,y)=>{const f=3.6/view.z,ny=Math.round(y)+oy-(inArena?9:4);g.font=f+'px vb';g.textAlign='center';g.fillStyle='#0d100e';g.fillText(n,Math.round(x)+ox+f/7,ny+f/7);g.fillStyle='#e8f0e0';g.fillText(n,Math.round(x)+ox,ny);g.textAlign='left'};
     if(!dead)nick(cfg.name||'Игрок',P.x,P.y);if(mate&&!mate.dead&&mate.m===inMine&&!!mate.a===inArena)nick(mate.n||'Друг',mate.x,mate.y)}
   if(PLACE.includes(tool)){
     const q=spot(act.dx,act.dy),r=pieceRect(tool,q.tx,q.ty),good=q.ok&&inv[tool]>0;
@@ -1543,7 +1549,7 @@ function draw(dt){
   rect(5,7,bw,6,'#9c0f18');rect(5,7,bw,2,'#d8323a');rect(5,12,bw,1,'#5c060c');
   // неровный край: кровь переливается через низ полоски
   for(let i=0;i<bw;i++){const h=hash(i,7)%9;if(h<4)rect(5+i,13,1,h<1?2:1,'#6e0810')}
-  [[11,4,4.6],[39,3,5.6]].forEach(([dx,len,per],i)=>{
+  [[11,4,4.8],[39,3,5.6]].forEach(([dx,len,per],i)=>{
     if(dx+2>=bw)return;
     const x=5+dx,p=(sec/per+i*.37)%1,grow=Math.min(1,p/.7);
     // струйка медленно набухает, после отрыва капли втягивается назад
@@ -1786,7 +1792,8 @@ function host(w){withPeer(async()=>{
   let base;try{base=await netBase()}catch(e){return fail()}
   reset();isHost=true;roomName=w.name;enter(w);
   const open=n=>{peer=new Peer(base+n);
-    peer.on('error',e=>{if(e.type==='unavailable-id'&&n<8){peer.destroy();open(n+1)}});
+    peer.on('open',()=>label('Мир открыт. Связь: '+peer.all.length+' из 3',P.x,P.y));
+    peer.on('error',e=>{if(e.type==='network')label('Нет связи с сервером',P.x,P.y);if(e.type==='unavailable-id'&&n<8){peer.destroy();open(n+1)}});
     peer.on('connection',c=>c.on('open',()=>{
       if(c.metadata==='ask'){c.send({name:roomName,busy:!!conn||inArena});return}
       if(conn||inArena){c.close();return}bind(c);welcome()}))};
@@ -1799,7 +1806,7 @@ function find(){reset();$('nrooms').textContent='';say('Ищу миры…');wit
   me.on('open',()=>{for(let n=1;n<=8;n++){const c=me.connect(base+n,{metadata:'ask'});
     c.on('data',m=>{if(peer!==me||m.busy)return;const b=document.createElement('button');b.textContent=m.name;
       b.onclick=()=>{audio();say('Захожу…');bind(me.connect(base+n,{reliable:true}))};$('nrooms').appendChild(b);say('');c.close()})}
-    setTimeout(()=>{if(peer===me&&!conn&&!$('nrooms').children.length)say('Миров пока нет. Пусть друг откроет свой и нажми «Обновить»')},5000)});
+    setTimeout(()=>{if(peer===me&&!conn&&!$('nrooms').children.length)say('Миров нет. Связь: '+me.all.length+' из 3')},6000)});
 })}
 function netMenu(){show('net');$('nworlds').textContent='';
   for(const w of cfg.worlds){const b=document.createElement('button');b.textContent=w.name;b.onclick=()=>{audio();host(w)};$('nworlds').appendChild(b)}
