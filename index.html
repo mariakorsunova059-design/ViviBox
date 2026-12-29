@@ -3,7 +3,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#08120c">
-<title>ViviBox 4.8</title>
+<title>ViviBox 4.9</title>
 <meta name="claude:search" content="Пиксельная игра с видом сверху, в духе Террарии. Синий пиксель с топором, киркой и мечом рубит деревья, добывает камень, встречает зверей и врагов, складывает добычу в инвентарь.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#0c110f;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block;touch-action:none;image-rendering:pixelated}</style>
@@ -31,8 +31,8 @@
 </style>
 <button id="zin" aria-label="Приблизить">+</button><button id="zout" aria-label="Отдалить">−</button><button id="pause">II</button><button id="full" aria-label="Полный экран">⛶</button>
 <style>#pause,#full,#zin,#zout{padding:0!important;font-size:10px!important;line-height:1;box-shadow:inset 0 0 0 1px #3d5a45!important}button:disabled{opacity:.4}</style>
-<div class="scr on" id="load"><h1>VIVIBOX <span class="ver">4.8</span></h1><span class="sub">Загрузка… <small>версия 4.8</small></span><div id="bar"><i></i></div></div>
-<div class="scr" id="menu"><h1>VIVIBOX <span class="ver">4.8</span></h1><button id="resume">Продолжить</button><button data-go="chars">Играть</button><button id="netbtn">Игра по коду комнаты</button><button data-go="ach">Достижения</button><button data-go="set">Настройки</button></div>
+<div class="scr on" id="load"><h1>VIVIBOX <span class="ver">4.9</span></h1><span class="sub">Загрузка… <small>версия 4.9</small></span><div id="bar"><i></i></div></div>
+<div class="scr" id="menu"><h1>VIVIBOX <span class="ver">4.9</span></h1><button id="resume">Продолжить</button><button data-go="chars">Играть</button><button id="netbtn">Игра по коду комнаты</button><button data-go="ach">Достижения</button><button data-go="set">Настройки</button></div>
 <div class="scr" id="ach"><h1>ДОСТИЖЕНИЯ</h1><div id="alist"></div><button data-go="menu">Назад</button></div>
 <div class="scr" id="net"><h1>СЕТЕВАЯ ИГРА</h1><div class="sub">Открыть свой мир</div><div id="nworlds"></div><div class="sub">Открытые миры</div><div id="nrooms"></div><div id="nstat" style="text-align:center;max-width:90vw"></div><button id="nfind">Обновить</button><button data-go="menu">Назад</button></div>
 <div class="scr" id="chars"><h1>ПЕРСОНАЖИ</h1><div class="list" id="clist"></div><button data-go="char">Создать персонажа</button><button data-go="menu">Назад</button></div>
@@ -106,7 +106,7 @@
 <style>@font-face{font-family:vb;src:url(data:font/ttf;base64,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AAcAAAAAASwB9AADAAcACwAPABMAFwAbAAARNTMVMTUzFTE1MxUFNTMVBzUzFQc1MxUHNTMVZGRk/tRkZGRkZGRkAZBkZGRkZGRkZGRkZGRkZGRkZGQACgAAAAABLAH0AAMABwALAA8AEwAXABsAHwAjACcAABE1MxUxNTMVMTUzFQU1MxUHNTMVMTUzFQc1MxUHNTMVMTUzFTE1MxVkZGT+1GRkZGTIZGRkZGQBkGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZAAACwAAAAABLAH0AAMABwALAA8AEwAXABsAHwAjACcAKwAAETUzFTM1MxUFNTMVMTUzFTE1MxUFNTMVMTUzFQc1MxUHNTMVMTUzFTE1MxVkZGT+1GRkZP7UZGTIZGRkZGQBkGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkAAcAAAAAASwB9AADAAcACwAPABMAFwAbAAARNTMVMTUzFRU1MxUHNTMVFTUzFQU1MxUxNTMVZGRkyGRk/tRkZAGQZGRkZGRkZGRkZGRkZGRkZGRkAAoAAAAAASwB9AADAAcACwAPABMAFwAbAB8AIwAnAAARNTMVMzUzFQU1MxUzNTMVBTUzFTE1MxUHNTMVMzUzFQU1MxUzNTMVZGRk/tRkZGT+1GRkyGRkZP7UZGRkAZBkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGQAAAoAAAAAASwB9AADAAcACwAPABMAFwAbAB8AIwAnAAATNTMVMTUzFQU1MxUzNTMVBTUzFTM1MxUFNTMVMzUzFQU1MxUzNTMVZGRk/tRkZGT+1GRkZP7UZGRk/tRkZGQBkGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZAAACwAAAAABLAH0AAMABwALAA8AEwAXABsAHwAjACcAKwAAETUzFTM1MxUFNTMVMzUzFQU1MxUxNTMVMTUzFQU1MxUzNTMVBTUzFTM1MxVkZGT+1GRkZP7UZGRk/tRkZGT+1GRkZAGQZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGQAAAgAAAAAASwB9AADAAcACwAPABMAFwAbAB8AABM1MxUHNTMVMzUzFQU1MxUzNTMVBTUzFTM1MxUHNTMVZGTIZGRk/tRkZGT+1GRkZMhkAZBkZGRkZGRkZGRkZGRkZGRkZGRkZAALAAAAAAEsAfQAAwAHAAsADwATABcAGwAfACMAJwArAAARNTMVMTUzFTE1MxUFNTMVMzUzFQU1MxUzNTMVBTUzFTM1MxUFNTMVMzUzFWRkZP7UZGRk/tRkZGT+1GRkZP7UZGRkAZBkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZAAACAAAAAABLAH0AAMABwALAA8AEwAXABsAHwAAETUzFTE1MxUHNTMVMzUzFQU1MxUxNTMVBzUzFQc1MxVkZMhkZGT+1GRkyGRkZAGQZGRkZGRkZGRkZGRkZGRkZGRkZGQABwAAAAABLAH0AAMABwALAA8AEwAXABsAABM1MxUxNTMVBTUzFQc1MxUHNTMVFTUzFTE1MxVkZGT+1GRkZGRkZGQBkGRkZGRkZGRkZGRkZGRkZGRkZAAHAAAAAAEsAfQAAwAHAAsADwATABcAGwAAETUzFTE1MxUxNTMVBzUzFQc1MxUHNTMVBzUzFWRkZMhkZGRkZGRkAZBkZGRkZGRkZGRkZGRkZGRkZGQAAAoAAAAAASwB9AADAAcACwAPABMAFwAbAB8AIwAnAAARNTMVMzUzFQU1MxUzNTMVBTUzFTE1MxUxNTMVBzUzFQU1MxUxNTMVZGRk/tRkZGT+1GRkZGRk/tRkZAGQZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkAAAJAAAAAAEsAfQAAwAHAAsADwATABcAGwAfACMAABE1MxUzNTMVBTUzFTM1MxUHNTMVBzUzFTM1MxUFNTMVMzUzFWRkZP7UZGRkyGTIZGRk/tRkZGQBkGRkZGRkZGRkZGRkZGRkZGRkZGRkZGQAAAkAAAAAASwB9AADAAcACwAPABMAFwAbAB8AIwAAETUzFTM1MxUFNTMVMzUzFQU1MxUxNTMVMTUzFQc1MxUHNTMVZGRk/tRkZGT+1GRkZGRkZGQBkGRkZGRkZGRkZGRkZGRkZGRkZGRkZGQAAAgAAAAAASwB9AADAAcACwAPABMAFwAbAB8AABE1MxUHNTMVBzUzFTE1MxUHNTMVMzUzFQU1MxUxNTMVZGRkZGRkyGRkZP7UZGQBkGRkZGRkZGRkZGRkZGRkZGRkZGRkAAgAAAAAASwB9AADAAcACwAPABMAFwAbAB8AABE1MxUxNTMVFTUzFQc1MxUxNTMVBzUzFQU1MxUxNTMVZGRkyGRkZGT+1GRkAZBkZGRkZGRkZGRkZGRkZGRkZGRkZAAKAAAAAAEsAfQAAwAHAAsADwATABcAGwAfACMAJwAAEzUzFTE1MxUFNTMVMzUzFQc1MxUxNTMVBTUzFTM1MxUFNTMVMzUzFWRkZP7UZGRkyGRk/tRkZGT+1GRkZAGQZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkAAAMAAAAAAGQAfQAAwAHAAsADwATABcAGwAfACMAJwArAC8AABE1MxUzNTMVBTUzFTM1MxUFNTMVMzUzFTE1MxUFNTMVMTUzFTM1MxUFNTMVMzUzFWTIZP5wZMhk/nBkZGRk/nBkZGRk/nBkyGQBkGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGQAAA4AAAAAAZACbAADAAcACwAPABMAFwAbAB8AIwAnACsALwAzADcAABE1MxUzNTMVBTUzFTM1MxUFNTMVMzUzFTE1MxUFNTMVMTUzFTM1MxUFNTMVMzUzFQE1MxUxNTMVZMhk/nBkyGT+cGRkZGT+cGRkZGT+cGTIZP7UZGQBkGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGQCHFBQUFAAAAsAAAAAAZAB9AADAAcACwAPABMAFwAbAB8AIwAnACsAABE1MxUzNTMVBTUzFTM1MxUFNTMVMzUzFQU1MxUxNTMVMTUzFTE1MxUHNTMVZGRk/tRkZGT+1GRkZP7UZGRkZGRkAZBkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZAAACQAAAAABkAH0AAMABwALAA8AEwAXABsAHwAjAAARNTMVMTUzFQc1MxUHNTMVMTUzFQc1MxUzNTMVBTUzFTE1MxVkZGRkZGRkyGRkZP7UZGQBkGRkZGRkZGRkZGRkZGRkZGRkZGRkZGQAAAwAAAAAAZAB9AADAAcACwAPABMAFwAbAB8AIwAnACsALwAAETUzFTM1MxUFNTMVMTUzFTM1MxUFNTMVMzUzFTE1MxUFNTMVMzUzFQU1MxUzNTMVZMhk/nBkZGRk/nBkZGRk/nBkyGT+cGTIZAGQZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZAAADQAAAAAB9AH0AAMABwALAA8AEwAXABsAHwAjACcAKwAvADMAABM1MxUxNTMVBTUzFTM1MxUFNTMVMzUzFQU1MxUxNTMVMTUzFTE1MxUxNTMVBTUzFSE1MxXIZGT+1GRkZP7UZGRk/nBkZGRkZP4MZAEsZAGQZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkAA8AAAAAAfQB9AADAAcACwAPABMAFwAbAB8AIwAnACsALwAzADcAOwAAETUzFTM1MxUzNTMVBTUzFTM1MxUzNTMVBTUzFTE1MxUxNTMVBTUzFTM1MxUzNTMVBTUzFTM1MxUzNTMVZGRkZGT+DGRkZGRk/nBkZGT+cGRkZGRk/gxkZGRkZAGQZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZAAADQAAAAAB9AH0AAMABwALAA8AEwAXABsAHwAjACcAKwAvADMAABE1MxUhNTMVBTUzFTE1MxUzNTMVMTUzFQU1MxUzNTMVMzUzFQU1MxUhNTMVBTUzFSE1MxVkASxk/gxkZGRkZP4MZGRkZGT+DGQBLGT+DGQBLGQBkGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZAANAAAAAAH0AfQAAwAHAAsADwATABcAGwAfACMAJwArAC8AMwAAEzUzFTE1MxUxNTMVBTUzFTM1MxUzNTMVBTUzFTM1MxUzNTMVBTUzFTE1MxUxNTMVBzUzFWRkZGT+cGRkZGRk/gxkZGRkZP5wZGRkyGQBkGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZAAAEQAAAAAB9AH0AAMABwALAA8AEwAXABsAHwAjACcAKwAvADMANwA7AD8AQwAAETUzFTM1MxUzNTMVBTUzFTM1MxUzNTMVBTUzFTM1MxUzNTMVBTUzFTM1MxUzNTMVBTUzFTE1MxUxNTMVMTUzFTE1MxVkZGRkZP4MZGRkZGT+DGRkZGRk/gxkZGRkZP4MZGRkZGQBkGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkAAAPAAAAAAH0AfQAAwAHAAsADwATABcAGwAfACMAJwArAC8AMwA3ADsAABE1MxUzNTMVMzUzFQU1MxUzNTMVMzUzFQU1MxUzNTMVMzUzFQU1MxUxNTMVMTUzFTE1MxUxNTMVBzUzFWRkZGRk/gxkZGRkZP4MZGRkZGT+DGRkZGRkZGQBkGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGQADQAAAAAB9AH0AAMABwALAA8AEwAXABsAHwAjACcAKwAvADMAABE1MxUhNTMVBTUzFSE1MxUFNTMVMTUzFTM1MxUFNTMVMzUzFTM1MxUFNTMVMTUzFTM1MxVkASxk/gxkASxk/gxkZMhk/gxkZGRkZP4MZGTIZAGQZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkAAAOAAAAAAH0AfQAAwAHAAsADwATABcAGwAfACMAJwArAC8AMwA3AAARNTMVMzUzFQU1MxUzNTMVMzUzFQU1MxUxNTMVMTUzFTM1MxUFNTMVMzUzFTM1MxUFNTMVMzUzFWTIZP5wZGRkZGT+DGRkZGRk/gxkZGRkZP4MZMhkAZBkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZAAACgAAAAABLAH0AAMABwALAA8AEwAXABsAHwAjACcAABM1MxUHNTMVMzUzFQU1MxUxNTMVMTUzFQU1MxUzNTMVBTUzFTM1MxVkZMhkZGT+1GRkZP7UZGRk/tRkZGQBkGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZAAACgAAAAABLAH0AAMABwALAA8AEwAXABsAHwAjACcAABE1MxUxNTMVBzUzFTM1MxUFNTMVMTUzFQc1MxUzNTMVBTUzFTE1MxVkZMhkZGT+1GRkyGRkZP7UZGQBkGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZAAHAAAAAAEsAfQAAwAHAAsADwATABcAGwAAEzUzFTE1MxUFNTMVBzUzFQc1MxUVNTMVMTUzFWRkZP7UZGRkZGRkZAGQZGRkZGRkZGRkZGRkZGRkZGRkAAoAAAAAASwB9AADAAcACwAPABMAFwAbAB8AIwAnAAARNTMVMTUzFQc1MxUzNTMVBTUzFTM1MxUFNTMVMzUzFQU1MxUxNTMVZGTIZGRk/tRkZGT+1GRkZP7UZGQBkGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZAAKAAAAAAEsAfQAAwAHAAsADwATABcAGwAfACMAJwAAETUzFTE1MxUxNTMVBTUzFQc1MxUxNTMVBzUzFQc1MxUxNTMVMTUzFWRkZP7UZGRkZMhkZGRkZAGQZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkAAAIAAAAAAEsAfQAAwAHAAsADwATABcAGwAfAAARNTMVMTUzFTE1MxUFNTMVBzUzFTE1MxUHNTMVBzUzFWRkZP7UZGRkZMhkZGQBkGRkZGRkZGRkZGRkZGRkZGRkZGRkAAAJAAAAAAEsAfQAAwAHAAsADwATABcAGwAfACMAABM1MxUxNTMVBTUzFQc1MxUzNTMVBTUzFTM1MxUHNTMVMTUzFWRkZP7UZGRkZGT+1GRkZMhkZAGQZGRkZGRkZGRkZGRkZGRkZGRkZGRkZAALAAAAAAEsAfQAAwAHAAsADwATABcAGwAfACMAJwArAAARNTMVMzUzFQU1MxUzNTMVBTUzFTE1MxUxNTMVBTUzFTM1MxUFNTMVMzUzFWRkZP7UZGRk/tRkZGT+1GRkZP7UZGRkAZBkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZAAACQAAAAABLAH0AAMABwALAA8AEwAXABsAHwAjAAARNTMVMTUzFTE1MxUHNTMVBzUzFQc1MxUHNTMVMTUzFTE1MxVkZGTIZGRkZGTIZGRkAZBkZGRkZGRkZGRkZGRkZGRkZGRkZGRkAAAGAAAAAAEsAfQAAwAHAAsADwATABcAABM1MxUHNTMVBzUzFQU1MxUzNTMVBzUzFchkZGRkZP7UZGRkyGQBkGRkZGRkZGRkZGRkZGRkZGQAAAoAAAAAASwB9AADAAcACwAPABMAFwAbAB8AIwAnAAARNTMVMzUzFQU1MxUzNTMVBTUzFTE1MxUHNTMVMzUzFQU1MxUzNTMVZGRk/tRkZGT+1GRkyGRkZP7UZGRkAZBkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGQAAAcAAAAAASwB9AADAAcACwAPABMAFwAbAAARNTMVBzUzFQc1MxUHNTMVBzUzFTE1MxUxNTMVZGRkZGRkZGRkZGQBkGRkZGRkZGRkZGRkZGRkZGRkZAAACAAAAAABLAH0AAMABwALAA8AEwAXABsAHwAAEzUzFQc1MxUzNTMVBTUzFTM1MxUFNTMVMzUzFQc1MxVkZMhkZGT+1GRkZP7UZGRkyGQBkGRkZGRkZGRkZGRkZGRkZGRkZGRkAAgAAAAAASwB9AADAAcACwAPABMAFwAbAB8AABE1MxUxNTMVBzUzFTM1MxUFNTMVMTUzFQc1MxUHNTMVZGTIZGRk/tRkZMhkZGQBkGRkZGRkZGRkZGRkZGRkZGRkZGRkAAkAAAAAASwB9AADAAcACwAPABMAFwAbAB8AIwAAEzUzFQc1MxUzNTMVBTUzFTM1MxUFNTMVMTUzFQc1MxUxNTMVZGTIZGRk/tRkZGT+1GRkZGRkAZBkZGRkZGRkZGRkZGRkZGRkZGRkZGRkAAoAAAAAASwB9AADAAcACwAPABMAFwAbAB8AIwAnAAARNTMVMTUzFQc1MxUzNTMVBTUzFTE1MxUHNTMVMzUzFQU1MxUzNTMVZGTIZGRk/tRkZMhkZGT+1GRkZAGQZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkAAAHAAAAAAEsAfQAAwAHAAsADwATABcAGwAAEzUzFTE1MxUFNTMVFTUzFRU1MxUFNTMVMTUzFWRkZP7UZGRk/tRkZAGQZGRkZGRkZGRkZGRkZGRkZGRkAAcAAAAAASwB9AADAAcACwAPABMAFwAbAAARNTMVMTUzFTE1MxUHNTMVBzUzFQc1MxUHNTMVZGRkyGRkZGRkZGQBkGRkZGRkZGRkZGRkZGRkZGRkZAAACwAAAAABLAH0AAMABwALAA8AEwAXABsAHwAjACcAKwAAETUzFTM1MxUFNTMVMzUzFQU1MxUzNTMVBTUzFTM1MxUFNTMVMTUzFTE1MxVkZGT+1GRkZP7UZGRk/tRkZGT+1GRkZAGQZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGQAAAkAAAAAASwB9AADAAcACwAPABMAFwAbAB8AIwAAETUzFTM1MxUFNTMVMzUzFQU1MxUzNTMVBTUzFTM1MxUHNTMVZGRk/tRkZGT+1GRkZP7UZGRkyGQBkGRkZGRkZGRkZGRkZGRkZGRkZGRkZGQACQAAAAABLAH0AAMABwALAA8AEwAXABsAHwAjAAARNTMVMzUzFQU1MxUzNTMVBzUzFQc1MxUzNTMVBTUzFTM1MxVkZGT+1GRkZMhkyGRkZP7UZGRkAZBkZGRkZGRkZGRkZGRkZGRkZGRkZGRkAAAHAAAAAAEsAfQAAwAHAAsADwATABcAGwAAETUzFTM1MxUFNTMVMzUzFQc1MxUHNTMVBzUzFWRkZP7UZGRkyGRkZGRkAZBkZGRkZGRkZGRkZGRkZGRkZGQACQAAAAABLAH0AAMABwALAA8AEwAXABsAHwAjAAARNTMVMTUzFTE1MxUHNTMVBzUzFQc1MxUHNTMVMTUzFTE1MxVkZGRkZMhkyGRkZGRkAZBkZGRkZGRkZGRkZGRkZGRkZGRkZGRkAAANAAAAAAH0AfQAAwAHAAsADwATABcAGwAfACMAJwArAC8AMwAAETUzFSE1MxUFNTMVMTUzFTM1MxUxNTMVBTUzFTM1MxUzNTMVBTUzFSE1MxUFNTMVITUzFWQBLGT+DGRkZGRk/gxkZGRkZP4MZAEsZP4MZAEsZAGQZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkAAwAAAAAAfQB9AADAAcACwAPABMAFwAbAB8AIwAnACsALwAAETUzFSE1MxUFNTMVITUzFQU1MxUzNTMVMzUzFQU1MxUzNTMVMzUzFQU1MxUzNTMVZAEsZP4MZAEsZP4MZGRkZGT+DGRkZGRk/nBkZGQBkGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGQAAAwAAAAAASwB9AADAAcACwAPABMAFwAbAB8AIwAnACsALwAAETUzFTE1MxUxNTMVBTUzFTM1MxUFNTMVMzUzFQU1MxUzNTMVBTUzFTE1MxUxNTMVZGRk/tRkZGT+1GRkZP7UZGRk/tRkZGQBkGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGQAAAgAAAAAASwB9AADAAcACwAPABMAFwAbAB8AABM1MxUHNTMVMTUzFQc1MxUHNTMVBzUzFTE1MxUxNTMVZGTIZGRkZGRkyGRkZAGQZGRkZGRkZGRkZGRkZGRkZGRkZGQAAAsAAAAAASwB9AADAAcACwAPABMAFwAbAB8AIwAnACsAABE1MxUxNTMVMTUzFQc1MxUFNTMVMTUzFTE1MxUFNTMVBzUzFTE1MxUxNTMVZGRkZGT+1GRkZP7UZGRkZGQBkGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkAAALAAAAAAEsAfQAAwAHAAsADwATABcAGwAfACMAJwArAAARNTMVMTUzFTE1MxUHNTMVBTUzFTE1MxUxNTMVBzUzFQU1MxUxNTMVMTUzFWRkZGRk/tRkZGRkZP7UZGRkAZBkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZAAACQAAAAABLAH0AAMABwALAA8AEwAXABsAHwAjAAARNTMVMzUzFQU1MxUzNTMVBTUzFTE1MxUxNTMVBzUzFQc1MxVkZGT+1GRkZP7UZGRkZGRkZAGQZGRkZGRkZGRkZGRkZGRkZGRkZGRkZAAACwAAAAABLAH0AAMABwALAA8AEwAXABsAHwAjACcAKwAAETUzFTE1MxUxNTMVBTUzFQc1MxUxNTMVMTUzFQc1MxUFNTMVMTUzFTE1MxVkZGT+1GRkZGRkZGT+1GRkZAGQZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGQAAAwAAAAAASwB9AADAAcACwAPABMAFwAbAB8AIwAnACsALwAAETUzFTE1MxUxNTMVBTUzFQc1MxUxNTMVMTUzFQU1MxUzNTMVBTUzFTE1MxUxNTMVZGRk/tRkZGRkZP7UZGRk/tRkZGQBkGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGQABwAAAAABLAH0AAMABwALAA8AEwAXABsAABE1MxUxNTMVMTUzFQc1MxUHNTMVBzUzFQc1MxVkZGRkZGRkyGRkZAGQZGRkZGRkZGRkZGRkZGRkZGRkAAANAAAAAAEsAfQAAwAHAAsADwATABcAGwAfACMAJwArAC8AMwAAETUzFTE1MxUxNTMVBTUzFTM1MxUFNTMVMTUzFTE1MxUFNTMVMzUzFQU1MxUxNTMVMTUzFWRkZP7UZGRk/tRkZGT+1GRkZP7UZGRkAZBkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGQAAAwAAAAAASwB9AADAAcACwAPABMAFwAbAB8AIwAnACsALwAAETUzFTE1MxUxNTMVBTUzFTM1MxUFNTMVMTUzFTE1MxUHNTMVBTUzFTE1MxUxNTMVZGRk/tRkZGT+1GRkZGRk/tRkZGQBkGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGQAAQAAAAAAZABkAAMAADE1MxVkZGQAAAIAAABkAGQBkAADAAcAABE1MxUHNTMVZGRkASxkZMhkZAAEAAAAAABkAfQAAwAHAAsADwAAETUzFQc1MxUHNTMVBzUzFWRkZGRkZGQBkGRkZGRkZGRkyGRkAAIAAAEsAGQB9AADAAcAABE1MxUHNTMVZGRkAZBkZGRkZAACAAABLABkAfQAAwAHAAARNTMVBzUzFWRkZAGQZGRkZGQAAgAAAAAAyADIAAMABwAANzUzFQc1MxVkZMhkZGRkZGRkAAMAAAAAAMgBkAADAAcACwAAEzUzFQc1MxUHNTMVZGRkZMhkASxkZMhkZGRkZAACAAAAyADIASwAAwAHAAA1NTMVMTUzFWRkyGRkZGQAAAUAAAAAAMgB9AADAAcACwAPABMAABM1MxUHNTMVBzUzFQc1MxUVNTMVZGTIZGRkZGRkAZBkZGRkZGRkZGRkZGRkZAAABQAAAAAAyAH0AAMABwALAA8AEwAAETUzFRU1MxUHNTMVBzUzFQc1MxVkZGRkZGTIZAGQZGRkZGRkZGRkZGRkZGQABgAAAAABLAH0AAMABwALAA8AEwAXAAARNTMVMTUzFTE1MxUHNTMVBzUzFQc1MxVkZGRkZMhkZGQBkGRkZGRkZGRkZGRkZMhkZAADAAAAyAEsASwAAwAHAAsAADU1MxUxNTMVMTUzFWRkZMhkZGRkZGQAAwAAAMgBLAEsAAMABwALAAA1NTMVMTUzFTE1MxVkZGTIZGRkZGRkAAUAAABkASwBkAADAAcACwAPABMAABM1MxUHNTMVMTUzFTE1MxUHNTMVZGTIZGRkyGQBLGRkZGRkZGRkZGRkZAADAAAAyAEsASwAAwAHAAsAADU1MxUxNTMVMTUzFWRkZMhkZGRkZGQABQAAAAABLAH0AAMABwALAA8AEwAAEzUzFQc1MxUHNTMVBzUzFQc1MxXIZGRkyGTIZGRkAZBkZGRkZGRkZGRkZGRkZAAHAAAAAAEsAfQAAwAHAAsADwATABcAGwAAETUzFTM1MxUHNTMVBzUzFQc1MxUHNTMVMzUzFWRkZGRkyGTIZGRkZGQBkGRkZGRkZGRkZGRkZGRkZGRkZAAABAAAASwBLAH0AAMABwALAA8AABE1MxUzNTMVBTUzFTM1MxVkZGT+1GRkZAGQZGRkZGRkZGRkAAAFAAAAZAEsAZAAAwAHAAsADwATAAARNTMVMzUzFQc1MxUHNTMVMzUzFWRkZMhkyGRkZAEsZGRkZGRkZGRkZGRkAAAFAAAAAAEsAfQAAwAHAAsADwATAAATNTMVBzUzFQc1MxUVNTMVFTUzFchkyGTIZGRkAZBkZGRkZGRkZGRkZGRkZAAFAAAAAAEsAfQAAwAHAAsADwATAAARNTMVFTUzFRU1MxUHNTMVBzUzFWRkZMhkyGQBkGRkZGRkZGRkZGRkZGRkAAAGAAAAZAEsAZAAAwAHAAsADwATABcAABE1MxUxNTMVMTUzFQU1MxUxNTMVMTUzFWRkZP7UZGRkASxkZGRkZGTIZGRkZGRkAAADAAAAAAEsAGQAAwAHAAsAADE1MxUxNTMVMTUzFWRkZGRkZGRkZAAABgBkAGQB9AGQAAMABwALAA8AEwAXAAATNTMVMzUzFQU1MxUzNTMVBzUzFTM1MxXIZGRk/nBkZGTIZGRkASxkZGRkZGRkZGRkZGRkZAAABgAAAGQBkAGQAAMABwALAA8AEwAXAAARNTMVMzUzFQc1MxUzNTMVBTUzFTM1MxVkZGTIZGRk/nBkZGQBLGRkZGRkZGRkZGRkZGRkAAMAAAAAAfQAZAADAAcACwAAMTUzFTM1MxUzNTMVZGRkZGRkZGRkZGQAAA0AAAAAAfQB9AADAAcACwAPABMAFwAbAB8AIwAnACsALwAzAAATNTMVBTUzFTE1MxUxNTMVMTUzFTE1MxUFNTMVMTUzFTE1MxUFNTMVMzUzFQU1MxUhNTMVyGT+1GRkZGRk/nBkZGT+1GRkZP5wZAEsZAGQZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkAAAMAAAAAAH0AfQAAwAHAAsADwATABcAGwAfACMAJwArAC8AABE1MxUxNTMVMzUzFTE1MxUFNTMVITUzFQU1MxUhNTMVBTUzFTE1MxUzNTMVMTUzFWRkZGRk/gxkASxk/gxkASxk/gxkZGRkZAGQZGRkZGRkZGRkZGRkZMhkZGRkZGRkZGRkZGRkAAAQAAAAAAH0AfQAAwAHAAsADwATABcAGwAfACMAJwArAC8AMwA3ADsAPwAAEzUzFTM1MxUFNTMVMTUzFTE1MxUxNTMVMTUzFQU1MxUzNTMVBTUzFTE1MxUxNTMVMTUzFTE1MxUFNTMVMzUzFWRkZGT+cGRkZGRk/nBkZGT+cGRkZGRk/nBkZGQBkGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZAAAAAAABAA2AAEAAAAAAAEAAgAAAAEAAAAAAAIABwACAAMAAQQJAAEABAAJAAMAAQQJAAIADgANdmJSZWd1bGFyAHYAYgBSAGUAZwB1AGwAYQByAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZAAAAAMBAgEDAQQBBQEGAQcBCAEJAQoBCwEMAQ0BDgEPARABEQESARMBFAEVARYBFwEYARkBGgEbARwBHQEeAR8BIAEhASIBIwEkASUBJgEnASgBKQEqASsBLAEtAS4BLwEwATEBMgEzATQBNQE2ATcBOAE5AToBOwE8AT0BPgE/AUABQQFCAUMBRAFFAUYBRwFIAUkBSgFLAUwBTQFOAU8BUAFRAVIBUwFUAVUBVgFXAVgBWQFaAVsBXAFdAV4BXwFgAWEBYgFjBXUwNDEwBXUwNDExBXUwNDEyBXUwNDEzBXUwNDE1BXUwNDAxBXUwNDE3BXUwNDFBBXUwNDFCBXUwNDFEBXUwNDFFBXUwNDFGBXUwNDIwBXUwNDIxBXUwNDIyBXUwNDIzBXUwNDI1BXUwNDI3BXUwNDJDBXUwNDJEBXUwNDJGBXUwNDE4BXUwNDE5BXUwNDI2BXUwNDJBBXUwMDRFBXUwNDE0BXUwNDE2BXUwNDFDBXUwNDI0BXUwNDI4BXUwNDI5BXUwNDJCBXUwNDJFBXUwMDQxBXUwMDQyBXUwMDQzBXUwMDQ0BXUwMDQ1BXUwMDQ2BXUwMDQ3BXUwMDQ4BXUwMDQ5BXUwMDRBBXUwMDRCBXUwMDRDBXUwMDRGBXUwMDUwBXUwMDUxBXUwMDUyBXUwMDUzBXUwMDU0BXUwMDU1BXUwMDU2BXUwMDU4BXUwMDU5BXUwMDVBBXUwMDREBXUwMDU3BXUwMDMwBXUwMDMxBXUwMDMyBXUwMDMzBXUwMDM0BXUwMDM1BXUwMDM2BXUwMDM3BXUwMDM4BXUwMDM5BXUwMDJFBXUwMDNBBXUwMDIxBXUwMDI3BXUyMDE5BXUwMDJDBXUwMDNCBXUwMDJEBXUwMDI4BXUwMDI5BXUwMDNGBXUyMDE0BXUyMDEzBXUwMDJCBXUyMjEyBXUwMDJGBXUwMDI1BXUwMDIyBXUwMEQ3BXUwMDNDBXUwMDNFBXUwMDNEBXUwMDVGBXUwMEFCBXUwMEJCBXUyMDI2BXUyNjA1BXUyNkY2BXUwMDIzAAA=) format('truetype')}
 *{font-family:vb,monospace!important;font-weight:400!important;font-synthesis:none;text-shadow:.143em .143em 0 #0d100e!important}
 body,button,input,.scr,.scr button,.scr .sub,.scr .steps,.scr h1 .ver,#info,#info b,.got,.achpop,.achpop small,#alist div,#bossui span{font-size:14px!important}
-.scr h1,#code,#ncodeview{font-size:28px!important}#bossui .bn{font-size:28px!important}
+.scr h1,#code,#ncodeview{font-size:28px!important}#bossui .bn{font-size:17px!important}
 #alist{grid-template-columns:repeat(4,88px)!important}#alist .no1{font-size:21px!important}</style>
 <div class="scr" id="dead"><h1>ТЫ ПОГИБ</h1><button id="restart">Рестарт</button></div>
 <style>#tip{display:none!important}
@@ -321,7 +321,7 @@ const giant=()=>art(112,128,d=>{
   d('#120d0b',53,86,5,8);d('#120d0b',54,84,3,2);d('#000',54,87,3,6); // дупло
   for(let i=0;i<60;i++)d(i%2?'#3d5a3c':'#2f4a34',46+Math.random()*9,base-18+Math.random()*18,2,1);
   for(let i=0;i<30;i++){d('#2e231d',50-i,62-i*.8,4,3);d('#2e231d',59+i,58-i*.7,4,3)}
-  for(const[a,b,r]of[[56,24,23],[30,36,19],[82,34,20],[56,44,22],[18,54,12],[95,52,13],[40,16,15],[74,15,15],[36,52,12],[77,52,12]])leaves(d,a,b,r,4.8);
+  for(const[a,b,r]of[[56,24,23],[30,36,19],[82,34,20],[56,44,22],[18,54,12],[95,52,13],[40,16,15],[74,15,15],[36,52,12],[77,52,12]])leaves(d,a,b,r,4.9);
 });
 const SAPS=[0,1,2,3].map(sapling),GIANTS=[0,1,2].map(giant);
 // камни: булыжник, группа валунов и скала с уступами
@@ -374,7 +374,7 @@ for(const t in MOB)for(let i=0;i<(MOB[t].n||0);i++)objs.push(make(t));
 const P={x:0,y:0,hp:100,face:1},cam={x:0,y:0},inv={wood:0,stone:0,plank:0,block:0,bench:0,door:0,clot:0,altar:0,staff:0,m009:0,mine:0,smoke:0,coal:0,iron:0,silver:0,gold:0,diamond:0,spark:0};
 const TOOLS=['axe','pick','sword'];let tool='sword',open=false,swing=0,cd=0,ang=0,hits=[],total=0,nums=[],shots=[];
 let R=26,move={id:null,dx:0,dy:0},act={id:null,dx:0,dy:0};
-function place(){move.x=cfg.swap?W-R-11:R+10;act.x=cfg.swap?R+10:W-R-11;move.y=act.y=H-R-18-(inArena?19:0)}
+function place(){move.x=cfg.swap?W-R-11:R+10;act.x=cfg.swap?R+10:W-R-11;move.y=act.y=H-R-18}
 const slot=i=>({x:W-14*(8-i)-2,y:W<190?46:6}); // 0..2 инструменты, 3 инвентарь
 function cell(i){return{x:Math.floor(W/2)-43+(i%4)*22,y:Math.floor(H/2)-24+Math.floor(i/4)*22}}
 const inside=(x,y,r)=>x>=r.x&&x<r.x+19&&y>=r.y&&y<r.y+19;
@@ -427,7 +427,7 @@ function land(f){
     const c=body(o),ex=(c?c.x:o.x)-P.x,ey=(c?c.y:o.y)-P.y,d=Math.hypot(ex,ey);let q=Math.atan2(ey,ex)-f.a;q=Math.atan2(Math.sin(q),Math.cos(q));
     if(d>f.r+3+(c?pad(c,Math.atan2(ey,ex)):reachPlus(o))||Math.abs(q)>f.w)continue;
     const dmg=Math.round((MOB[o.type].tool===base(f.tool)?rnd(8,12)*mult(f.tool):2)*(1+1.5*f.c));
-    o.hp-=dmg;o.flash=.1;sfx(o.type);nums.push({x:o.x,y:o.y-14,v:dmg,life:.6});
+    o.hp-=dmg;o.flash=.1;sfx(o.type);if(errSword&&base(f.tool)==='sword'&&MOB[o.type].tool==='sword'&&o.type!=='dummy'){o.hp=0;label('ERROR',o.x,o.y)}nums.push({x:o.x,y:o.y-14,v:dmg,life:.6});
     if((o.type==='rock'||ORES[o.type])&&base(f.tool)==='pick')if(!f.tool.endsWith('_spark'))for(let i=0;i<10+f.c*20;i++){const q2=rnd(-Math.PI,0),v=rnd(20,55);sparks.push({x:o.x+rnd(-3,3),y:o.y-3,vx:Math.cos(q2)*v,vy:Math.sin(q2)*v,life:rnd(.2,.55)})}
     if(o.type==='dummy'){total+=dmg;hits.push({t:performance.now(),dmg})}
   }
@@ -437,7 +437,7 @@ function drag(j,e){let dx=(gx(e)-j.x)/R,dy=(gy(e)-j.y)/R,l=Math.hypot(dx,dy);if(
 cv.addEventListener('pointerdown',e=>{
   e.preventDefault();const x=gx(e),y=gy(e);
   for(let i=0;i<8;i++)if(x>=slot(i).x&&x<slot(i).x+13&&y>=slot(i).y&&y<slot(i).y+13){if(i===7){invOpen?show(''):openInv()}else if(cfg.bar[i])tool=cfg.bar[i];return}
-  if(!open){const d=dashBtn();if(Math.hypot(x-d.x,y-d.y)<=11){dodge();return}}
+  if(!open){const d=dashBtn();if(Math.hypot(x-d.x,y-d.y)<=16){dodge();return}}
   const mb=modeBtn(),kb=breakBtn();
   if(Math.hypot(x-mb.x,y-mb.y)<=11){breakMode=!breakMode;breakId=null;return}
   if(breakMode&&Math.hypot(x-kb.x,y-kb.y)<=12){breakId=e.pointerId;cv.setPointerCapture(e.pointerId);breakCd=0;return}
@@ -463,7 +463,9 @@ const water=(x,y)=>inArena?Math.abs(x)>AW||Math.abs(y)>AH:inMine?caveWall(x,y):M
 const built=new Map(),ITEMS={wood:'Брёвна',stone:'Камень',plank:'Доски',block:'Каменный блок',bench:'Верстак',door:'Дверь',smoke:'Теневой дым',clot:'Сгусток крови',altar:'Алтарь крови',staff:'Посох крови',m009:'Искромётный меч'};
 const PLACE=['plank','block','bench','door','altar','mine'];
 const tileAt=(x,y)=>built.get(Math.floor(x/4)+','+Math.floor(y/4));
-const wall=(o,x,y)=>{const b=tileAt(x,y);return(!!b&&!BIG.includes(b.type)&&(b.type!=='door'||o!==P))||solids.some(r=>inRect(r,x,y))}; // дверь пускает только игрока
+let cages=[],drunk=0,errSword=false;
+const caged=(x,y)=>cages.some(c=>{const d=Math.max(Math.abs(x-c.x),Math.abs(y-c.y));return Date.now()<c.end&&d>=14&&d<19});
+const wall=(o,x,y)=>{if(caged(x,y))return true;const b=tileAt(x,y);return(!!b&&!BIG.includes(b.type)&&(b.type!=='door'||o!==P))||solids.some(r=>inRect(r,x,y))}; // дверь пускает только игрока
 let hidden=false;
 function indoors(){ // заливка от игрока: если не выбралась наружу, он в укрытии
   const seen=new Set(),st=[[Math.floor(P.x/4),Math.floor(P.y/4)]];
@@ -814,7 +816,7 @@ function die(){
     bolts.push({x:P.x,y:P.y,vx:Math.cos(q)*v,vy:Math.sin(q)*v,life:.5+Math.random()*1.3,c:i%5?c:'255,255,255'})}
   shake=6;sfx('splat');sfx('zap');
 }
-function restart(){dis=null;invul=1.5;leaveArena();leaveMine();dead=false;P.hp=100;mana=100;calm=0;P.x=P.y=cam.x=cam.y=0;shots=[];bolts=[];for(const j of [move,act]){j.id=null;j.dx=j.dy=0}show('')}
+function restart(){if(inArena&&conn&&conn.open&&mate&&mate.a&&!mate.dead){dead=false;deadT=0;P.hp=100;invul=2.5;P.x=0;P.y=AH-20;show('');return}dis=null;invul=1.5;leaveArena();leaveMine();dead=false;P.hp=100;mana=100;calm=0;P.x=P.y=cam.x=cam.y=0;shots=[];bolts=[];for(const j of [move,act]){j.id=null;j.dx=j.dy=0}show('')}
 document.getElementById('restart').onclick=restart;
 function body(o){
   if(o.type==='boss')return{x:o.x,y:o.y,rx:o.r,ry:o.r*.85};
@@ -977,7 +979,7 @@ function bossUI(){
   if(!bui){bui=document.createElement('div');bui.id='bossui';
     bui.innerHTML='<div class="bn">СФОРМИРОВАВШЕЕСЯ</div><div class="bb"><i></i><b></b><span></span></div>';
     document.body.insertBefore(bui,document.querySelector('.scr'))}
-  const on=inArena&&!wonT&&!dead;bui.style.display=on?'block':'none';if(!on)return;
+  const on=inArena&&!wonT&&!dead;bui.style.bottom='auto';bui.style.top=(slot(0).y+15)*K/dpr+'px';bui.style.width='min(60vw,460px)';bui.style.display=on?'block':'none';if(!on)return;
   const hp=Math.ceil(objs.reduce((a,o)=>a+(o.type==='boss'?Math.max(0,o.hp):0),0)),p=hp/BHP*100+'%';
   const[lag,fill,num]=bui.querySelector('.bb').children;lag.style.width=fill.style.width=p;num.textContent=hp+' / '+BHP;
 }
@@ -1047,7 +1049,7 @@ function bossStep(dt){
       if(b.t<=0){b.state='charge';b.t=.55;sfx('dash')}
     }else if(b.state==='charge'){
       b.x+=b.vx*230*dt;b.y+=b.vy*230*dt;spray(b.x,b.y,6,-b.vx*30,-b.vy*30,50);
-      if((trailT-=dt)<=0){trailT=.025;trail.push({x:b.x,y:b.y+4,t:4.8})}
+      if((trailT-=dt)<=0){trailT=.025;trail.push({x:b.x,y:b.y+4,t:4.9})}
       if(Math.hypot(P.x-b.x,P.y-b.y)<b.r*.8)harm(30);
       if(Math.abs(b.x)>AW-b.r||Math.abs(b.y)>AH-b.r){b.t=0;shake=4;spray(b.x,b.y,50,0,0,90);sfx('splat')}
       if(b.t<=0){if(b.chain-->0){b.state='dash';b.t=two?.42:.55;sfx('hiss')}else{b.state='idle';b.t=two?.4:.7}}
@@ -1175,7 +1177,7 @@ function dodge(){
   if(dashCd>0||dead||dis)return;
   count('dash','dash',30);
   let x=move.dx,y=move.dy;if(!x&&!y)x=P.face;
-  const l=Math.hypot(x,y)||1;dashX=x/l;dashY=y/l;dashT=.065;dashCd=.6;invul=Math.max(invul,.3);shake=Math.max(shake,2);burst(P.x,P.y,14,70);sfx('dash');
+  const l=Math.hypot(x,y)||1;dashX=x/l;dashY=y/l;dashT=.09;dashCd=.45;invul=Math.max(invul,.3);shake=Math.max(shake,2);burst(P.x,P.y,14,70);sfx('dash');
 }
 function dashStep(dt){
   dashCd-=dt;if(dashT<=0||dead)return;const t=Math.min(dt,dashT);dashT-=dt;
@@ -1194,12 +1196,14 @@ let roomT=0;
 function update(dt){
   if(dis){dis.t+=dt;if(!dis.done&&dis.t>=1.3){dis.done=true;dis.back?leaveArena():enterArena()}if(dis.t>=2.4)dis=null;return}
   bossStep(dt);
+  if(!inArena)for(let i=objs.length-1;i>=0;i--)if(objs[i].type==='boss')objs.splice(i,1);
+  if(mate&&mate.tx!==undefined){const f=Math.min(1,dt*14);mate.x+=(mate.tx-mate.x)*f;mate.y+=(mate.ty-mate.y)*f}
   solids=bigs();
   if(dead){deadT+=dt;zapStep(dt);if(deadT>1.4)show('dead');return}
   cd-=dt;swing-=dt;
   sumT=tool==='summon'&&act.id!==null&&inv.summon>0&&!inArena&&!inMine?sumT+dt:0;
   dashStep(dt);
-  walk(P,move.dx*32*dt,move.dy*32*dt);if(move.dx)P.face=Math.sign(move.dx);
+  drunk-=dt;const rv=drunk>0?-32*dt:32*dt;walk(P,move.dx*rv,move.dy*rv);if(move.dx)P.face=Math.sign(move.dx);
   // держишь правый джойстик в сторону — бьёшь без остановки
   for(const f of slashes){f.t+=dt/SWING;if(!f.done&&f.t>=.53){land(f);toolSpark(f)}}slashes=slashes.filter(f=>f.t<1);
   for(const p of sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=120*dt;p.life-=dt}sparks=sparks.filter(p=>p.life>0);
@@ -1285,7 +1289,7 @@ function draw(dt){
   place();const ease=1-Math.exp(-6*dt);cam.x+=(P.x-cam.x)*ease;cam.y+=(P.y-cam.y)*ease;
   // zoomStep от -5 до 4 превращается в масштаб 0.5…1.6
   zoomStep=Math.max(-5,Math.min(4,zoomStep+zdir*dt*3));
-  const hudT=slot(0).y+17,hudB=78*dpr/K;
+  const hudT=slot(0).y+17+48*dpr/K,hudB=8;
   const goal=inArena?Math.min((W-8)/(AW*2),(H-hudT-hudB)/(AH*2)):1+zoomStep*(zoomStep<0?.1:.15);uz=inArena?goal:uz?uz+(goal-uz)*(1-Math.exp(-9*dt)):goal;
   if(inArena){cam.x=0;cam.y=-(hudT-hudB)/2/goal}
   const W0=W,H0=H;W=Math.ceil(W0/Math.min(1,uz));H=Math.ceil(H0/Math.min(1,uz));
@@ -1337,6 +1341,9 @@ function draw(dt){
       for(let i=0;i<n;i++){const h=hash(tx*7+i,ty*13+i*3);rect(r.x+ox+(h+i*3)%r.w,r.y+oy+(h*7+i)%r.h,1,1,i%4?'#070908':'#8a7a66')}}
   }
   if(sumT>0)abyss(Math.round(P.x)+ox,Math.round(P.y)+oy,T);
+  cages=cages.filter(c=>Date.now()<c.end);
+  for(const c of cages)for(let i=-18;i<18;i+=4)for(let j=-18;j<18;j+=4)if(i<-14||i>=14||j<-14||j>=14){const x=Math.round(c.x+i)+ox,y=Math.round(c.y+j)+oy;rect(x,y,4,4,'#000');rect(x,y,2,2,'#f800f8');rect(x+2,y+2,2,2,'#f800f8')}
+  if(admAim){const x=Math.round(admAim.x)+ox,y=Math.round(admAim.y)+oy;for(const[a,b,w,h]of[[-18,-18,36,1],[-18,17,36,1],[-18,-18,1,36],[17,-18,1,36]])rect(x+a,y+b,w,h,'#f800f8')}
   const list=[...near,{type:'hero',x:P.x,y:P.y}].sort((a,b)=>a.y-b.y);
   for(const o of list){
     const x=Math.round(o.x)+ox,y=Math.round(o.y)+oy;
@@ -1390,7 +1397,7 @@ function draw(dt){
       if(dash){long=5.5;short=1.5;ang2=a;
         for(const side of[-3,0,3])for(let d=5;d<15;d++)rect(Math.round(x-o.vx*d-o.vy*side),Math.round(y-1-o.vy*d+o.vx*side),1,1,`rgba(255,70,70,${(15-d)/16})`)}
       // шипы-отростки
-      for(let k=0;k<5;k++){const q=dash?a+Math.PI+(k-2)*.28:k*1.256+Math.sin(t+k)*.5,len=dash?7+k%2*2:wind?3:4.8+Math.sin(t*1.5+k*2);
+      for(let k=0;k<5;k++){const q=dash?a+Math.PI+(k-2)*.28:k*1.256+Math.sin(t+k)*.5,len=dash?7+k%2*2:wind?3:4.9+Math.sin(t*1.5+k*2);
         for(let d=2;d<len;d++)rect(bx+Math.round(Math.cos(q)*d),by-1+Math.round(Math.sin(q)*d*(dash?1:.7)),1,1,d>len-2?'#7a0c16':'#2c0207')}
       blob(bx,by,ang2,long,short,o.flash>0?'#fff':wind&&Math.sin(T*30)>0?'#8c0e1a':'#3d040b',o.flash>0?'#fff':'#160104');
       rect(bx+Math.round(Math.sin(t*.7)),by-1,1,1,dash||wind?'#ff3b30':'#7a101a');
@@ -1549,7 +1556,7 @@ function draw(dt){
   rect(5,7,bw,6,'#9c0f18');rect(5,7,bw,2,'#d8323a');rect(5,12,bw,1,'#5c060c');
   // неровный край: кровь переливается через низ полоски
   for(let i=0;i<bw;i++){const h=hash(i,7)%9;if(h<4)rect(5+i,13,1,h<1?2:1,'#6e0810')}
-  [[11,4,4.8],[39,3,5.6]].forEach(([dx,len,per],i)=>{
+  [[11,4,4.9],[39,3,5.6]].forEach(([dx,len,per],i)=>{
     if(dx+2>=bw)return;
     const x=5+dx,p=(sec/per+i*.37)%1,grow=Math.min(1,p/.7);
     // струйка медленно набухает, после отрыва капли втягивается назад
@@ -1832,7 +1839,8 @@ function welcome(){
   prev=snapAll();
 }
 function onData(msg){
-  if(msg.t==='p'){mate=msg;return}
+  if(msg.t==='p'){msg.tx=msg.x;msg.ty=msg.y;if(mate&&mate.a===msg.a&&mate.m===msg.m&&Math.hypot(mate.x-msg.x,mate.y-msg.y)<40){msg.x=mate.x;msg.y=mate.y}mate=msg;return}
+  if(msg.t==='adm'){admGet(msg);return}
   if(msg.t==='arena'){if(!dis&&!inArena&&!inMine&&!dead){show('');fade(false)}return}
   if(msg.t==='bs'){if(!inArena||dis||bossHost())return;const old=objs.filter(o=>o.type==='boss');
     const list=msg.b.map((n,i)=>{const o=old[i]||{flash:0},lost=o.seen>o.hp?o.seen-o.hp:0,fl=o.flash,lx=o.lx,ly=o.ly;Object.assign(o,n);o.seen=n.hp;o.hp=n.hp-lost;o.flash=Math.max(fl||0,n.flash);o.lx=lx;o.ly=ly;return o});
@@ -1874,7 +1882,7 @@ function apply(msg){
 let netDim=false;
 setInterval(()=>{
   if(!conn||!conn.open)return;
-  send({t:'p',x:P.x,y:P.y,m:inMine,c:cfg.color,dead,a:inArena,n:cfg.name});
+  send({t:'p',x:Math.round(P.x*10)/10,y:Math.round(P.y*10)/10,m:inMine,c:cfg.color,dead,a:inArena,n:cfg.name});
   if(inArena||dis){ // в арене лес не синхронизируется
     if(inArena&&!dis&&mate&&mate.a){const bs=objs.filter(o=>o.type==='boss');
       if(bossHost())send({t:'bs',b:bs.map(o=>({...o})),g:gore.slice(-220).map(({tr,...q})=>{for(const k in q)q[k]=Math.round(q[k]*100)/100;return q}),w:warns,tr:trail});
@@ -1905,7 +1913,35 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>$('bar').firstChild.style.wi
 setTimeout(()=>show('menu'),1600);
 
 let last=performance.now();
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;place();if(!open&&playing)update(dt);draw(dt);requestAnimationFrame(loop)}
+// ===== админ-панель (ник viviok) =====
+let admBtn=null,admBox=null,admPad=null,admAim=null;
+function mk(html,css,parent=document.body){const e=document.createElement('button');e.innerHTML=html;e.style.cssText='position:fixed;z-index:7;background:#1a0a22;color:#ffb0ff;border:2px solid #f800f8;padding:6px 10px;'+css;parent.appendChild(e);return e}
+function admDo(c,extra){send({t:'adm',c,...extra})}
+function admGet(m){
+  if(m.c==='cage')cages.push({x:m.x,y:m.y,end:Date.now()+60000});
+  if(m.c==='drunk')drunk=10;
+  if(m.c==='toss'){P.x+=(Math.random()<.5?-1:1)*(50+Math.random()*40);P.y+=(Math.random()-.5)*120;if(inArena){P.x=Math.max(-AW+4,Math.min(AW-4,P.x));P.y=Math.max(-AH+4,Math.min(AH-4,P.y))}shake=6;sfx('dash')}
+  if(m.c==='pull'&&!!m.a===inArena&&m.m===inMine){P.x=m.x;P.y=m.y;shake=4;sfx('zap')}
+  if(m.c==='dark'){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#000;z-index:5;pointer-events:none';document.body.appendChild(d);sfx('growl');setTimeout(()=>d.remove(),6000)}
+}
+function cagePad(){
+  if(admPad)return;admPad=mk('','right:36%;bottom:24px;width:84px;height:84px;border-radius:0;touch-action:none');
+  const knob=mk('','position:absolute;left:28px;top:28px;width:24px;height:24px;padding:0;background:#f800f8;pointer-events:none',admPad);
+  let o=null;const mv=e=>{if(!o)return;let dx=e.clientX-o.x,dy=e.clientY-o.y;const l=Math.hypot(dx,dy);if(l>40){dx*=40/l;dy*=40/l}knob.style.transform=`translate(${dx}px,${dy}px)`;admAim={x:P.x+dx*2.4,y:P.y+dy*2.4}};
+  admPad.onpointerdown=e=>{const r=admPad.getBoundingClientRect();o={x:r.left+42,y:r.top+42};admPad.setPointerCapture(e.pointerId);mv(e)};admPad.onpointermove=mv;
+  admPad.onpointerup=()=>{if(admAim){let{x,y}=admAim;if(mate&&Math.hypot(mate.x-x,mate.y-y)<30){x=mate.x;y=mate.y}const m={x,y};admGet({c:'cage',...m});admDo('cage',m)}admPad.remove();admPad=admAim=null};
+}
+function admUI(){
+  const ok=cfg.name==='viviok'&&playing&&!dead;
+  if(!admBtn){admBtn=mk('АДМИН','left:8px;top:45%');admBtn.onclick=()=>{
+    if(admBox){admBox.remove();admBox=null;return}
+    admBox=mk('','left:90px;top:18%;display:flex;flex-direction:column;gap:4px;cursor:default');
+    for(const[n,f]of[['ERROR меч',()=>{errSword=!errSword;tool='sword';label(errSword?'ERROR меч выдан':'ERROR меч убран',P.x,P.y)}],['Клетка',cagePad],['Перевернуть управление',()=>admDo('drunk')],['Подбросить',()=>admDo('toss')],['Притянуть к себе',()=>admDo('pull',{x:P.x+8,y:P.y,m:inMine,a:inArena})],['Выключить свет',()=>admDo('dark')]]){
+      const b=mk(n,'position:static',admBox);b.onclick=e=>{e.stopPropagation();f();admBox.remove();admBox=null}}
+  }}
+  admBtn.style.display=ok?'':'none';if(!ok){if(admBox){admBox.remove();admBox=null}if(admPad){admPad.remove();admPad=admAim=null}errSword=cfg.name==='viviok'&&errSword}
+}
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;place();if(!open&&(playing||(conn&&conn.open)))update(dt);admUI();draw(dt);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script>
 
