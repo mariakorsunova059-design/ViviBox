@@ -3,7 +3,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#08120c">
-<title>ViviBox 4.2</title>
+<title>ViviBox 4.3</title>
 <meta name="claude:search" content="Пиксельная игра с видом сверху, в духе Террарии. Синий пиксель с топором, киркой и мечом рубит деревья, добывает камень, встречает зверей и врагов, складывает добычу в инвентарь.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#0c110f;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block;touch-action:none;image-rendering:pixelated}</style>
@@ -31,8 +31,8 @@
 </style>
 <button id="zin" aria-label="Приблизить">+</button><button id="zout" aria-label="Отдалить">−</button><button id="pause">II</button><button id="full" aria-label="Полный экран">⛶</button>
 <style>#pause,#full,#zin,#zout{padding:0!important;font-size:10px!important;line-height:1;box-shadow:inset 0 0 0 1px #3d5a45!important}button:disabled{opacity:.4}</style>
-<div class="scr on" id="load"><h1>VIVIBOX <span class="ver">4.2</span></h1><span class="sub">Загрузка… <small>версия 4.2</small></span><div id="bar"><i></i></div></div>
-<div class="scr" id="menu"><h1>VIVIBOX <span class="ver">4.2</span></h1><button id="resume">Продолжить</button><button data-go="chars">Играть</button><button id="netbtn">Игра по коду комнаты</button><button data-go="ach">Достижения</button><button data-go="set">Настройки</button></div>
+<div class="scr on" id="load"><h1>VIVIBOX <span class="ver">4.3</span></h1><span class="sub">Загрузка… <small>версия 4.3</small></span><div id="bar"><i></i></div></div>
+<div class="scr" id="menu"><h1>VIVIBOX <span class="ver">4.3</span></h1><button id="resume">Продолжить</button><button data-go="chars">Играть</button><button id="netbtn">Игра по коду комнаты</button><button data-go="ach">Достижения</button><button data-go="set">Настройки</button></div>
 <div class="scr" id="ach"><h1>ДОСТИЖЕНИЯ</h1><div id="alist"></div><button data-go="menu">Назад</button></div>
 <div class="scr" id="net"><h1>КОМНАТА</h1><button id="nhost">Создать комнату</button><div id="ncodeview" style="font-size:34px;letter-spacing:8px"></div><input type="text" id="ncode" inputmode="numeric" maxlength="4" placeholder="Код комнаты"><button id="njoin">Присоединиться</button><div id="nstat" style="text-align:center;max-width:90vw"></div><button id="ngo">В игру</button><button data-go="menu">Назад</button></div>
 <div class="scr" id="chars"><h1>ПЕРСОНАЖИ</h1><div class="list" id="clist"></div><button data-go="char">Создать персонажа</button><button data-go="menu">Назад</button></div>
@@ -96,7 +96,7 @@
 <style>#dead{background:rgba(3,2,5,.86)}</style>
 <style>*{font-family:monospace!important}#ach.scr{justify-content:safe center;gap:6px}#alist{flex:none;display:grid;grid-template-columns:repeat(5,70px);gap:4px}#alist div{height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:11px;border:2px solid #303a36}#alist .got1{background:#22301f;color:#ffe27a;border-color:#a8904a}#alist .no1{background:#000;color:#777;font-size:24px}
 .achpop{position:fixed;left:50%;transform:translateX(-50%);z-index:8;background:#10180f;border:2px solid #ffd23a;box-shadow:3px 3px 0 #000;color:#ffe27a;font-weight:bold;text-align:center;padding:5px 14px;pointer-events:none;white-space:nowrap}
-#bossui .bn,#bossui span{font-family:monospace!important;font-weight:700;letter-spacing:3px;line-height:1.3}#bossui .bn{font-size:26px}#bossui span{display:block;line-height:18px;font-size:14px}
+#bossui .bn,#bossui span{font-family:vb,monospace!important;font-weight:700;letter-spacing:3px;line-height:1.3}#bossui .bn{font-size:26px}#bossui span{display:block;line-height:18px;font-size:14px}
 #info{display:none;position:fixed;z-index:6;max-width:170px;background:#141a2ef2;border:2px solid #8fa8e0;box-shadow:3px 3px 0 #000;color:#dfe6ff;font-size:13px;padding:6px 8px;pointer-events:none}
 #info b{color:#ffe27a;display:block;font-size:15px;margin-bottom:3px}#info button{pointer-events:auto;margin-top:5px;background:#2c3654;color:#fff;border:2px solid #8fa8e0;padding:4px 6px}
 #ghost{position:fixed;left:0;top:0;width:36px;height:36px;image-rendering:pixelated;pointer-events:none;z-index:7;transition:transform .08s linear;filter:drop-shadow(3px 4px 0 #0008)}
@@ -259,7 +259,7 @@ const giant=()=>art(112,128,d=>{
   d('#120d0b',53,86,5,8);d('#120d0b',54,84,3,2);d('#000',54,87,3,6); // дупло
   for(let i=0;i<60;i++)d(i%2?'#3d5a3c':'#2f4a34',46+Math.random()*9,base-18+Math.random()*18,2,1);
   for(let i=0;i<30;i++){d('#2e231d',50-i,62-i*.8,4,3);d('#2e231d',59+i,58-i*.7,4,3)}
-  for(const[a,b,r]of[[56,24,23],[30,36,19],[82,34,20],[56,44,22],[18,54,12],[95,52,13],[40,16,15],[74,15,15],[36,52,12],[77,52,12]])leaves(d,a,b,r,4.2);
+  for(const[a,b,r]of[[56,24,23],[30,36,19],[82,34,20],[56,44,22],[18,54,12],[95,52,13],[40,16,15],[74,15,15],[36,52,12],[77,52,12]])leaves(d,a,b,r,4.3);
 });
 const SAPS=[0,1,2,3].map(sapling),GIANTS=[0,1,2].map(giant);
 // камни: булыжник, группа валунов и скала с уступами
@@ -304,7 +304,8 @@ const MOB={tree:{hp:300,tool:'axe',drop:'wood',n:70},rock:{hp:400,tool:'pick',dr
 function make(type){
   let p;const near=type==='foe'?120:35,far=type==='foe'?300:380;
   for(let i=0;i<20;i++){p=around(near,far);if(!objs.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<22))break}
-  return{type,...p,hp:MOB[type].hp,cd:rnd(1,3),vx:0,vy:0,flash:0};
+  const arrow=type==='foe'&&Math.random()<.1;
+  return{type,...p,arrow,hp:arrow?60:MOB[type].hp,cd:rnd(1,3),vx:0,vy:0,flash:0};
 }
 const objs=[{type:'dummy',x:34,y:-18,hp:1e9,flash:0}];
 for(const t in MOB)for(let i=0;i<(MOB[t].n||0);i++)objs.push(make(t));
@@ -531,15 +532,13 @@ const nameOf=t=>ITEMS[t]||NAMES[t]||t;
 function about(t){
   const k=base(t),sw=(SWING+'').slice(0,4)+' с';
   if(RU[k])return['Урон: x'+mult(t)+' к дереву','Скорость удара: '+sw,{sword:'Выпад; чем дольше держишь, тем сильнее',axe:'Рубит деревья и деревянные постройки',pick:'Добывает камень и руду'}[k]+(t.endsWith('_spark')?'. Искрометный эффект':'')];
-  const A={m009:'Короткий рывок к прицелу, бело-синие искры',crossbow:'Стреляет болтом, держи для силы',staff:'Кастует кровь, тратит ману',summon:'Вызывает босса «Сформировавшееся»',altar:'Кровавый алтарь крафта',bench:'Крафт инструментов',chest:'Хранит вещи',lock:'Хранит вещи под кодом',mine:'Вход в шахту',door:'Открывается рядом с тобой'};
-  return['Урон: нет',A[t]||(PLACE.includes(t)?'Можно строить':'Материал для крафта')];
+  const A={wood:'Добывается из деревьев. Нужна для досок, шахты и арбалета',stone:'Добывается киркой. Для блоков и шахты',plank:'Из брёвен. Стройка, верстак, дверь, сундук',block:'Прочная стена',bench:'Рядом с ним открываются новые рецепты',door:'Пускает тебя, не пускает врагов',smoke:'Падает с теней. Редкий материал',clot:'Падает со сгустков. Алтарь, посох, призывалка',altar:'Рядом с ним крафтится посох',staff:'Нажми коротко, чтобы выпустить кровь. Тратит ману',m009:'Короткий рывок к прицелу с бело-синими искрами',mine:'Поставь и войди: внутри руда и тени',coal:'Руда из шахты',iron:'Руда. Нужна для сундука с кодом',silver:'Руда из шахты',gold:'Ценная руда',diamond:'Очень крепкая редкая руда',spark:'Самая редкая искрящаяся руда',chest:'Хранит вещи',lock:'Хранит вещи под кодом из 4 цифр',summon:'Зажми джойстик атаки: раскроется бездна. Отпусти, и она унесёт к боссу',crossbow:'Стреляет болтом. Держи дольше для силы. Урон 20–70',arrow:'Падает со сгустков со стрелой. Нужна для арбалета'};
+  return[A[t]||'Материал для крафта',PLACE.includes(t)?'Можно поставить':''];
 }
 function info(el,t,i){
   let p=$('info');if(!p){p=document.createElement('div');p.id='info';document.body.appendChild(p)}
   const q=slotsInv[i],lines=about(t);lines[0]=lines[0].replace('к дереву','(множитель)');
   p.innerHTML=`<b>${nameOf(t)}</b>${lines.map(l=>`<div>${l}</div>`).join('')}`;
-  if(q&&q.n>1){const b=document.createElement('button');b.textContent='Разделить пополам';b.onclick=()=>{
-    const h=Math.floor(q.n/2);let j=0;while(slotsInv[j])j++;q.n-=h;slotsInv[j]={t,n:h};p.style.display='none';drawInv()};p.appendChild(b)}
   p.style.display='block';const r=el.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;
   p.style.left=Math.max(2,r.right+w+4<innerWidth?r.right+2:r.left-w-2)+'px';p.style.top=Math.max(2,Math.min(innerHeight-h-2,r.top))+'px';
 }
@@ -571,6 +570,7 @@ function drop(e,cancel){
   if(b&&b.dataset.slot!==undefined){const n=+b.dataset.slot,old=cfg.bar[n];cfg.bar=cfg.bar.map((t,i)=>i===n?d.t:t===d.t?old:t);save()}
   else if(b&&b.dataset.i!==undefined&&q){const j=+b.dataset.i,o=slotsInv[j];
     if(j!==d.i){if(o&&o.t===q.t&&o.n<maxOf(q.t)){const k=Math.min(q.n,maxOf(q.t)-o.n);o.n+=k;q.n-=k;if(!q.n)slotsInv[d.i]=null}else{slotsInv[j]=q;slotsInv[d.i]=o||null}}}
+  else if(b&&b.dataset.i!==undefined&&d.hot!==null){const j=+b.dataset.i,k=slotsInv.findIndex(v=>v&&v.t===d.t);cfg.bar[d.hot]=null;if(k>=0){const t=slotsInv[j]||null;slotsInv[j]=slotsInv[k];slotsInv[k]=t}save()}
   else if(!over){
     if(TOOLS.includes(d.t)){}
     else if(q){const n=q.n;slotsInv[d.i]=null;throwItem(d.t,n)}
@@ -582,7 +582,7 @@ addEventListener('pointerup',e=>drop(e));addEventListener('pointercancel',e=>dro
 function drawInv(){
   setHTML('hot',cfg.bar.map((t,i)=>`<button data-slot="${i}" aria-label="ячейка ${i+1}">${t?icon(t):''}${t&&ITEMS[t]&&maxOf(t)>1?numImg(inv[t]||0):''}</button>`).join(''));
   syncSlots();
-  let h='';for(let i=0;i<Math.max(32,Math.ceil((slotsInv.length+1)/8)*8);i++){const q=slotsInv[i];h+=q?`<button data-i="${i}" data-item="${q.t}" class="${q.t===tool?'sel':''}">${icon(q.t)}${ITEMS[q.t]&&maxOf(q.t)>1?numImg(q.n):''}</button>`:`<button data-i="${i}" data-empty="1" aria-label="пусто"></button>`}
+  let h='';for(let i=0;i<Math.max(32,Math.ceil((slotsInv.length+1)/8)*8);i++){const q=slotsInv[i];h+=q&&!cfg.bar.includes(q.t)?`<button data-i="${i}" data-item="${q.t}" class="${q.t===tool?'sel':''}">${icon(q.t)}${ITEMS[q.t]&&maxOf(q.t)>1?numImg(q.n):''}</button>`:`<button data-i="${i}" data-empty="1" aria-label="пусто"></button>`}
   setHTML('items',h);
   setHTML('craft',RECIPES.map((r,i)=>r[4]&&!stationNear(r[4])?'':`<button data-craft="${i}" class="${i===picked?'sel ':''}${can(r)?'':'no'}">${icon(r[0])}${numImg(r[1])}</button>`).join(''));
 }
@@ -896,8 +896,15 @@ const modeBtn=()=>({x:cfg.swap?act.x+R+11:act.x-R-11,y:act.y+15}),breakBtn=()=>(
 let trail=[],trailT=0,inArena=false,arenaSave=null,dis=null,warns=[],gore=[],invul=0,wonT=0;
 const AW=118,AH=92,BHP=6000;
 ITEMS.summon='Призывалка босса';inv.summon=0;MOB.boss={hp:BHP,tool:'sword'};RECIPES.push(['summon',1,'clot',99]);
-S.summon=art(12,12,d=>{d('#d8c9a8',1,9,10,2);d('#8d8270',2,11,8,1);d('#d8c9a8',1,4,1,5);d('#d8c9a8',10,4,1,5);d('#d8c9a8',2,3);d('#d8c9a8',9,3);
-  d('#7a0912',3,3,6,6);d('#7a0912',4,2,4,8);d('#c4121e',4,3,4,5);d('#ff5d66',5,4,2,2);d('#ffd0d4',5,4);d('#2a0308',6,6,2,2);d('#c4121e',6,0,1,2);d('#c4121e',4,1)});
+S.summon=art(12,12,d=>{d('#1c0105',3,1,6,10);d('#1c0105',1,3,10,6);d('#6b060f',3,2,6,8);d('#6b060f',2,3,8,6);d('#9c0f1c',3,3,4,3);d('#e8545c',4,3);
+  for(const[x,y]of[[2,6],[3,6],[4,7],[5,6],[6,5],[7,5],[8,4],[9,4],[5,8],[5,9],[7,6],[8,7],[6,4],[6,3]])d('#2a0208',x,y);d('#c4121e',4,6);d('#c4121e',7,4)});
+let sumT=0;
+function abyss(x,y,T){
+  const R=14+70*Math.min(1,sumT/1.6);
+  for(const[r,c]of[[R,'rgba(40,0,6,.35)'],[R*.7,'rgba(15,0,4,.4)'],[R*.35,'rgba(0,0,0,.5)']])for(let j=-Math.floor(r*.7);j<=r*.7;j+=2){const w=Math.round(Math.sqrt(Math.max(0,r*r-(j/.7)**2)));rect(x-w,y+j,w*2,2,c)}
+  for(let i=0;i<90;i++){const u=1-(T*.6+i*.137)%1,q=i*2.4+T*1.5+(1-u)*3;rect(Math.round(x+Math.cos(q)*R*u),Math.round(y+Math.sin(q)*R*u*.7),2,1,i%3?'#8d0c18':'#050002')}
+  for(let i=0;i<70;i++){const q=i*.09,r=R+Math.sin(i*5+T*7)*3;rect(Math.round(x+Math.cos(q)*r),Math.round(y+Math.sin(q)*r*.7),2,2,i%4?'#5a040c':'#c4121e')}
+}
 const boss=(x,y,hp,r)=>({type:'boss',x,y,hp,max:hp,r,flash:0,state:'idle',t:1.6,vx:0,vy:0,a:0});
 let bui=null;
 function bossUI(){
@@ -921,6 +928,7 @@ function drawAch(){document.getElementById('alist').innerHTML=Object.keys(ACH).m
 function fade(back){const img=document.createElement('canvas');img.width=cv.width;img.height=cv.height;img.getContext('2d').drawImage(cv,0,0);
   dis={img,t:0,done:false,back,cells:new Map()};shake=3;sfx('splat');sfx('growl')}
 function summon(){
+  if(sumT<.3){sumT=0;return}sumT=0;
   if(dis||inArena||inMine||dead||!(inv.summon>0))return;
   inv.summon--;fade(false);unlock('summon');
 }
@@ -998,27 +1006,22 @@ function bossStep(dt){
   gore=gore.filter(q=>q.life>0);if(gore.length>500)gore.splice(0,gore.length-500);
 }
 function drawBoss(b,x,y,T){
-  const k=b.r/21*(b.state==='dash'?1-.1*Math.sin(T*30):1),split=b.state==='split',gap=split?(1.1-b.t)*12:0,white=b.flash>0;
-  const blob=(dx,dy,rx,ry,c)=>{rx*=k;ry*=k;const cx=Math.round(x+dx*k+Math.sign(dx)*gap),cy=Math.round(y+dy*k);
-    for(let j=-Math.floor(ry);j<=ry;j++){const w=Math.round(rx*Math.sqrt(Math.max(0,1-j*j/(ry*ry))));rect(cx-w,cy+j,w*2+1,1,white?'#fff':c)}};
-  const br=Math.sin(T*3);
-  blob(0,13,30,9,'#2b0207');blob(-17,15,13,4,'#3d040a');blob(19,14,12,4,'#3d040a'); // лужа
-  for(let i=0;i<9;i++){const q=i*.7+.2,len=(27+4*Math.sin(T*2+i*3))*k;for(let d=14*k;d<len;d+=1.5){const w=Math.sin(d*.4-T*4+i)*2;
-    rect(Math.round(x+Math.cos(q*1.3)*d+w),Math.round(y+Math.sin(q*1.3)*d*.6+5*k),2,2,white?'#fff':'#4a040a')}} // жилы
-  const H0=[[0,2,23,15],[-12,6,12,10],[13,5,13,11],[-8,-8,11,10],[9,-9,10,9],[0,-13,9,7],[-18,9,8,6],[19,10,7,5]];
-  H0.forEach((h,i)=>blob(h[0],h[1]+Math.sin(T*3+i)*.6,h[2]+1,h[3]+1,'#1c0105'));
-  H0.forEach((h,i)=>{const w=Math.sin(T*3+i)*.6;blob(h[0],h[1]+w,h[2],h[3],b.side?(i%2?'#3a0308':'#220106'):(i%2?'#6b060f':'#560309'));blob(h[0]-2,h[1]-3+w,h[2]*.55,h[3]*.4,'#8d0c18');blob(h[0]-4,h[1]-5+w,2,1.4,'#d8303a')});
-  for(let i=0;i<3;i++){blob(12+i*.5,-2+i*4,7-i,1,'#d8c9a8')} // рёбра
-  blob(-12,-4,5+br*.5,7+br*.5,'#8a3a52');blob(-13,-6,2,3,'#b8607a'); // лёгкое
-  for(let t=0;t<46;t++){const u=t/45,px=-16+u*31,py=9+Math.sin(u*19+T*2)*3.5;blob(px,py,2.2,2,'#7c2c3e');blob(px,py-.6,1.4,1,'#c9697a')} // кишки
-  const beat=Math.pow(Math.max(0,Math.sin(T*(b.hp<b.max/2?9:5))),4);
-  blob(0,-3,6+beat*1.5,6+beat*1.5,'#2a0208');blob(-2,-4,3.5+beat,4+beat,'#c4121e');blob(2,-2,3+beat,3.5+beat,'#a20f1a');blob(-3,-6,1,1,'#ffb0b6');blob(1,-10,1.5,4,'#b0303c'); // сердце
-  const two=!!b.side;g.globalAlpha=1;
-  if(two)for(let i=0;i<7;i++){const q=3.5+i*.43;for(let d=0;d<13;d+=1.2)blob(Math.cos(q)*(19+d),-3+Math.sin(q)*(15+d),2.4-d*.15,2.4-d*.15,d>8?'#e8ddc8':'#2a0208')}
-  [[-19,-3,10,9],[18,-1,11,10],[-9,-16,11,9],[8,-17,12,10],[0,-22,7,6],[-22,8,8,8],[23,8,8,7],[-4,3,12,9],[9,8,11,8],[0,-9,10,8]].forEach((h,i)=>{const w=Math.sin(T*(two?6:3)+i*1.7);
-    blob(h[0],h[1]+w,h[2]+w*.5+1,h[3]+1,'#1c0105');blob(h[0],h[1]+w,h[2]+w*.5,h[3],two?['#3a0308','#520610','#2a0208'][i%3]:['#6b060f','#8a1a26','#560309'][i%3]);
-    blob(h[0]-2,h[1]-2+w,h[2]*.45,h[3]*.35,i%3===1?'#a8465a':'#a20f1a');blob(h[0]+3,h[1]+3+w,h[2]*.5,1,'#2a0208');blob(h[0]-3,h[1]-4+w,1.5,1,'#e8545c')});
-  for(let i=0;i<6;i++){const u=(T*.9+i*.37)%1;rect(Math.round(x+(i*11-28)*k),Math.round(y+(2+u*13)*k),1,2,'#c4121e')} // капли
+  const k=b.r/21,two=!!b.side,white=b.flash>0,gap=b.state==='split'?(1.1-b.t)*14:0;
+  const dot=(px,py,r,c)=>{px=Math.round(px);py=Math.round(py);r=Math.max(1,Math.round(r));c=white?'#fff':c;rect(px-r,py-r+1,r*2+1,r*2-1,c);rect(px-r+1,py-r,r*2-1,r*2+1,c)};
+  const cord=(x0,y0,cx,cy,x1,y1,w,c,hi)=>{const p=[];for(let i=0;i<=14;i++){const u=i/14,v=1-u,px=x0*v*v+2*cx*u*v+x1*u*u,py=y0*v*v+2*cy*u*v+y1*u*u;p.push([x+px*k+Math.sign(px)*gap,y+py*k,w*k*(1-u*.55)])}
+    for(const[px,py,r]of p)dot(px,py,r+1,'#120003');for(const[px,py,r]of p)dot(px,py,r,c);p.forEach(([px,py,r],i)=>{if(i%2)rect(Math.round(px-r*.5),Math.round(py-r*.6),1,1,white?'#fff':hi)})};
+  const C=two?['#2e0207','#47040c','#1d0104']:['#4e040c','#73101b','#330208'],s=two?5:2.6;
+  cord(-24,19,0,26,24,19,4,'#250105','#5a0a12'); // лужа
+  const arms=two?7:5;
+  for(let i=0;i<arms;i++){const q=Math.PI*(.85+i*1.35/(arms-1))+(i%2?.1:-.1),w=Math.sin(T*s+i*2),ex=Math.cos(q)*(36+w*5),ey=Math.sin(q)*24+8+w*7; // щупальца
+    cord(Math.cos(q)*8,-4,Math.cos(q)*30,Math.sin(q)*30-12+w*6,ex,ey,3.6,C[i%3],'#b8303c');
+    for(let f=-1;f<2;f++)cord(ex,ey,ex+f*4,ey+4,ex+f*6+w*2,ey+9,1.2,C[2],'#8d0c18')}
+  for(let i=0;i<6;i++){const px=-15+i*6,w=Math.sin(T*s*.8+i);cord(px*.6,4,px+w*4,13,px*1.4,20+w,3,C[i%3],'#8d0c18')} // опоры
+  [[0,-2,13],[-9,4,9],[10,3,10],[-3,-13,9],[7,-10,8]].forEach(([px,py,r],i)=>{const w=Math.sin(T*s+i)*.7;dot(x+px*k+Math.sign(px)*gap,y+(py+w)*k,r*k+1,'#120003');dot(x+px*k+Math.sign(px)*gap,y+(py+w)*k,r*k,C[i%3])});
+  for(let i=0;i<22;i++){const q=i*2.4,w=Math.sin(T*s+i)*2,r=12+i%5*2,e=q+2+i%3*.5; // спутанные жилы
+    cord(Math.cos(q)*r,-3+Math.sin(q)*r*.85,Math.cos(q+1)*(r*.6)+w,-4+Math.sin(q+1)*r*.6+w,Math.cos(e)*r*.9,-3+Math.sin(e)*r*.8,i%4?1.6:2.6,i%5===2?'#8a3040':C[i%3],i%5===2?'#d88a94':'#c4121e')}
+  const beat=Math.pow(Math.max(0,Math.sin(T*(two?9:5))),4);dot(x,y-4*k,(4+beat*2)*k,'#1c0105');dot(x,y-4*k,(2.5+beat*2)*k,'#d0141f');
+  for(let i=0;i<8;i++){const u=(T*.8+i*.37)%1;rect(Math.round(x+(i*8-28)*k),Math.round(y+(u*22-2)*k),1,3,'#a20f1a')}
 }
 function toolSpark(f){
   if(!f.tool.endsWith('_spark'))return;
@@ -1077,7 +1080,8 @@ function missileStep(dt){
   }
   missiles=missiles.filter(m=>m.life>0);
 }
-ITEMS.crossbow='Арбалет';inv.crossbow=0;
+ITEMS.crossbow='Арбалет';inv.crossbow=0;ITEMS.arrow='Стрела';inv.arrow=0;RECIPES.push(['crossbow',1,'wood',15,null,'arrow',1]);
+S.arrow=art(12,12,d=>{for(let i=2;i<10;i++)d('#8a6a48',i,11-i);d('#cfd8de',9,1,2,2);d('#cfd8de',8,1);d('#cfd8de',10,3);d('#b01822',1,9);d('#b01822',2,10);d('#b01822',1,10)});
 S.crossbow=art(12,12,d=>{for(let i=0;i<9;i++){d('#4a3727',i+2,9-i);d('#6e5236',i+1,9-i)}
   for(const[a,b]of[[3,0],[5,0],[7,1],[9,2],[10,4],[11,6],[11,8]])d('#8f9b9e',a,b,2,1);
   for(let i=0;i<8;i++)d('#d8d0c0',4+i,1+i);d('#eef4fa',10,0,2,1);d('#eef4fa',11,0,1,2);d('#32261b',1,10,2,2)});
@@ -1111,6 +1115,7 @@ function update(dt){
   solids=bigs();
   if(dead){deadT+=dt;zapStep(dt);if(deadT>1.4)show('dead');return}
   cd-=dt;swing-=dt;
+  sumT=tool==='summon'&&act.id!==null&&inv.summon>0&&!inArena&&!inMine?sumT+dt:0;
   dashStep(dt);
   walk(P,move.dx*32*dt,move.dy*32*dt);if(move.dx)P.face=Math.sign(move.dx);
   // держишь правый джойстик в сторону — бьёшь без остановки
@@ -1118,7 +1123,7 @@ function update(dt){
   for(const p of sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=120*dt;p.life-=dt}sparks=sparks.filter(p=>p.life>0);
   for(let i=objs.length-1;i>=0;i--){
     const o=objs[i];o.flash-=dt;
-    if(o.hp<=0){crumble(o);if(o.type==='foe'||o.type==='shade'){unlock('first');count('kill','hunter',20)}if(o.type==='shade'||o.type==='tree'||o.type==='rock')unlock(o.type);if(ORES[o.type])unlock(o.type);const d=MOB[o.type].drop;if(d){if(ORES[o.type]){for(let n=2+Math.floor(Math.random()*3);n>0;n--)drops.push({x:o.x+Math.random()*14-7,y:o.y+Math.random()*8-2,n:1,k:d});sfx('splat'===d?d:'rock')}else{const got=[3,7,15][o.sz??1];inv[d]+=got;label(nameOf(d)+' x'+got,o.x,o.y);nums.push({x:o.x,y:o.y-12,v:got,life:1})}if(invOpen)drawInv()}objs.splice(i,1);if(o.type==='shade'){sfx('splat');puff(o.x,o.y,30);drops.push({x:o.x,y:o.y,n:2+Math.floor(Math.random()*4),k:'smoke'})}if(o.type==='foe'){objs.push(make('foe'));sfx('splat');if(Math.random()<.333)drops.push({x:o.x,y:o.y,n:1+Math.floor(Math.random()*5)})}continue}
+    if(o.hp<=0){crumble(o);if(o.type==='foe'||o.type==='shade'){unlock('first');count('kill','hunter',20)}if(o.type==='shade'||o.type==='tree'||o.type==='rock')unlock(o.type);if(ORES[o.type])unlock(o.type);const d=MOB[o.type].drop;if(d){if(ORES[o.type]){for(let n=2+Math.floor(Math.random()*3);n>0;n--)drops.push({x:o.x+Math.random()*14-7,y:o.y+Math.random()*8-2,n:1,k:d});sfx('splat'===d?d:'rock')}else{const got=[3,7,15][o.sz??1];inv[d]+=got;label(nameOf(d)+' x'+got,o.x,o.y);nums.push({x:o.x,y:o.y-12,v:got,life:1})}if(invOpen)drawInv()}objs.splice(i,1);if(o.type==='shade'){sfx('splat');puff(o.x,o.y,30);drops.push({x:o.x,y:o.y,n:2+Math.floor(Math.random()*4),k:'smoke'})}if(o.type==='foe'){if(o.arrow&&Math.random()<.333)drops.push({x:o.x+4,y:o.y,n:1,k:'item',it:'arrow'});objs.push(make('foe'));sfx('splat');if(Math.random()<.333)drops.push({x:o.x,y:o.y,n:1+Math.floor(Math.random()*5)})}continue}
     if(o.type!=='foe'&&o.type!=='shade')continue;
     if(o.remote)continue; // этим монстром управляет хозяин
     const sh=o.type==='shade';smoky=sh;
@@ -1138,7 +1143,7 @@ function update(dt){
       walk(o,o.vx*sp*dt,o.vy*sp*dt);
       (o.ghost=o.ghost||[]).push({x:o.x,y:o.y,life:.22});
       spray(o.x,o.y,5,o.vx*25,o.vy*25,45);
-      if(!o.bit&&Math.hypot(P.x-o.x,P.y-o.y)<(sh?9:5)){o.bit=true;hurt(sh?20:12);spray(P.x,P.y,18,o.vx*35,o.vy*35,45)}
+      if(!o.bit&&Math.hypot(P.x-o.x,P.y-o.y)<(sh?9:5)){o.bit=true;hurt(sh?20:o.arrow?20:12);spray(P.x,P.y,18,o.vx*35,o.vy*35,45)}
       if(o.jump<=0){o.rest=.45;spray(o.x,o.y,10,o.vx*30,o.vy*30,30)}
     }else if(o.wind>0){ // замах: отползает назад и дрожит
       o.wind-=dt;
@@ -1198,11 +1203,12 @@ function draw(dt){
   place();const ease=1-Math.exp(-6*dt);cam.x+=(P.x-cam.x)*ease;cam.y+=(P.y-cam.y)*ease;
   // zoomStep от -5 до 4 превращается в масштаб 0.5…1.6
   zoomStep=Math.max(-5,Math.min(4,zoomStep+zdir*dt*3));
-  const goal=1+zoomStep*(zoomStep<0?.1:.15);uz=uz?uz+(goal-uz)*(1-Math.exp(-9*dt)):goal;
+  const goal=inArena?Math.min(W/(AW*2+10),H/(AH*2+40)):1+zoomStep*(zoomStep<0?.1:.15);uz=inArena?goal:uz?uz+(goal-uz)*(1-Math.exp(-9*dt)):goal;
+  if(inArena)cam.x=cam.y=0;
   const W0=W,H0=H;W=Math.ceil(W0/Math.min(1,uz));H=Math.ceil(H0/Math.min(1,uz));
   const rx=Math.floor(W/2)-cam.x,ry=Math.floor(H/2)-cam.y,ox=Math.floor(rx),oy=Math.floor(ry);
   g.setTransform(K,0,0,K,0,0);g.imageSmoothingEnabled=false;rect(0,0,W,H,'#141c18');
-  zoom+=((tool==='m009'&&act.id!==null?1+.25*power():1)-zoom)*(1-Math.exp(-7*dt));
+  if(inArena)zoom=1;else zoom+=((tool==='m009'&&act.id!==null?1+.25*power():1)-zoom)*(1-Math.exp(-7*dt));
   const z=zoom*uz;view.z=z;view.cx=W0/2;view.cy=H0/2;view.hx=W/2;view.hy=H/2;
   g.setTransform(K*z,0,0,K*z,W0*K/2-W*K*z/2+Math.round((rx-ox)*K)*z,H0*K/2-H*K*z/2+Math.round((ry-oy)*K)*z);
   const T=performance.now()/1000;
@@ -1247,6 +1253,7 @@ function draw(dt){
     if(b.hp<30){const n=Math.ceil((30-b.hp)/30*(b.type==='mine'?60:13));
       for(let i=0;i<n;i++){const h=hash(tx*7+i,ty*13+i*3);rect(r.x+ox+(h+i*3)%r.w,r.y+oy+(h*7+i)%r.h,1,1,i%4?'#070908':'#8a7a66')}}
   }
+  if(sumT>0)abyss(Math.round(P.x)+ox,Math.round(P.y)+oy,T);
   const list=[...near,{type:'hero',x:P.x,y:P.y}].sort((a,b)=>a.y-b.y);
   for(const o of list){
     const x=Math.round(o.x)+ox,y=Math.round(o.y)+oy;
@@ -1304,6 +1311,7 @@ function draw(dt){
         for(let d=2;d<len;d++)rect(bx+Math.round(Math.cos(q)*d),by-1+Math.round(Math.sin(q)*d*(dash?1:.7)),1,1,d>len-2?'#7a0c16':'#2c0207')}
       blob(bx,by,ang2,long,short,o.flash>0?'#fff':wind&&Math.sin(T*30)>0?'#8c0e1a':'#3d040b',o.flash>0?'#fff':'#160104');
       rect(bx+Math.round(Math.sin(t*.7)),by-1,1,1,dash||wind?'#ff3b30':'#7a101a');
+             if(o.arrow){for(let d=-7;d<8;d++)rect(bx+d,by-1-Math.round(d*.6),1,1,'#b08a5c');rect(bx+6,by-6,2,2,'#e4ecf2');rect(bx-8,by+2,2,2,'#e8e0d0')}
       top=y-6;
       for(let i=0;i<Math.ceil(o.hp/5);i++)rect(x-2+i,y-7,1,1,'#8d8d8d');
     }else if(!dead)rect(x,y,1,1,cfg.color);
